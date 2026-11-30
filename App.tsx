@@ -472,6 +472,13 @@ const App: React.FC = () => {
     }
   }, [settings.sweetheartMode, settings.voiceGreetingOnOpen, settings.girlfriendPersona, settings.affectionLevel, user]);
 
+  const handleNewChat = useCallback(() => {
+    playSound('click');
+    setActiveSessionId(Date.now().toString());
+    setCurrentView(AppView.CHAT);
+    setMobileSidebarOpen(false);
+  }, [playSound]);
+
   const handleLogout = async () => {
     playSound('click');
     await logoutFirebase();
@@ -689,12 +696,7 @@ const App: React.FC = () => {
           <NetworkStatusIndicator variant="compact" />
 
           <button
-            onClick={() => {
-              playSound('click');
-              setActiveSessionId(null);
-              setCurrentView(AppView.CHAT);
-              setMobileSidebarOpen(false);
-            }}
+            onClick={handleNewChat}
             title="New Chat"
             className="w-8 h-8 flex items-center justify-center rounded-xl btn-cute-glass active:scale-95 transition-all text-white cursor-pointer"
           >
@@ -752,12 +754,7 @@ const App: React.FC = () => {
         sessions={sessions} 
         activeSessionId={activeSessionId}
         onSelectSession={(id) => { playSound('click'); setActiveSessionId(id); setCurrentView(AppView.CHAT); setMobileSidebarOpen(false); }}
-        onNewChat={() => { 
-          playSound('click'); 
-          setActiveSessionId(null); 
-          setCurrentView(AppView.CHAT); 
-          setMobileSidebarOpen(false);
-        }}
+        onNewChat={handleNewChat}
         user={user} 
         onLogout={handleLogout} 
         onOpenAuth={(mode) => { playSound('settings'); setAuthModal({ open: true, mode, mandatory: false }); }}

@@ -764,7 +764,7 @@ const ChatView: React.FC<ChatViewProps> = ({
     }
   };
 
-  const activeSession = sessions.find(s => s.id === activeSessionId) || (sessions.length > 0 ? (activeSessionId ? sessions[0] : sessions[0]) : null);
+  const activeSession = sessions.find(s => s.id === activeSessionId) || null;
   const messages = activeSession ? activeSession.messages : [];
 
   // Automatically select the active session if available

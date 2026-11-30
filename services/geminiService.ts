@@ -568,10 +568,13 @@ export const chatWithGemini = async (
   preferredLanguage: string = 'en',
   memories: any[] = []
 ) => {
+  const chatAbort = new AbortController();
+  const chatTimer = setTimeout(() => chatAbort.abort(), CHAT_REQUEST_TIMEOUT_MS);
   try {
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: chatAbort.signal,
       body: JSON.stringify({
         message,
         history,
@@ -583,6 +586,7 @@ export const chatWithGemini = async (
         userApiKey: getUserOverrideKey()
       })
     });
+    clearTimeout(chatTimer);
 
     const contentType = res.headers.get("content-type") || "";
     if (res.status === 404 || !contentType.includes("application/json")) {
@@ -599,6 +603,7 @@ export const chatWithGemini = async (
       groundingUrls: data.groundingUrls || []
     };
   } catch (err: any) {
+    clearTimeout(chatTimer);
     try {
       return await executeClientSideChat(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
     } catch (fallbackErr: any) {
@@ -620,10 +625,13 @@ export const streamChatWithGemini = async (
   memories: any[] = [],
   onChunk?: (text: string) => void
 ): Promise<{ text: string; groundingUrls: any[] }> => {
+  const streamAbort = new AbortController();
+  const streamTimer = setTimeout(() => streamAbort.abort(), CHAT_REQUEST_TIMEOUT_MS);
   try {
     const res = await fetch("/api/chat/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: streamAbort.signal,
       body: JSON.stringify({
         message,
         history,
@@ -637,6 +645,7 @@ export const streamChatWithGemini = async (
     });
 
     if (!res.ok || !res.body) {
+      clearTimeout(streamTimer);
       // Fallback to regular chatWithGemini if stream endpoint unavailable
       return await chatWithGemini(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
     }
@@ -677,6 +686,7 @@ export const streamChatWithGemini = async (
       }
     }
 
+    clearTimeout(streamTimer);
     if (!accumulatedText.trim()) {
       return await chatWithGemini(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
     }
@@ -686,10 +696,36 @@ export const streamChatWithGemini = async (
       groundingUrls: []
     };
   } catch (err: any) {
+    clearTimeout(streamTimer);
     console.warn("[Stream Chat] Falling back to standard chat:", err);
     return await chatWithGemini(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
   }
 };
+
+/** No chat request may spin forever: fail visibly after the deadline. */
+const CHAT_REQUEST_TIMEOUT_MS = 45000;
+
+function chatTimeoutError(): GeminiApiError {
+  return new GeminiApiError(
+    "Request Timed Out",
+    "TIMEOUT",
+    "The AI request timed out after 45 seconds without a reply.",
+    "Send your message again. If it keeps timing out, check your connection and key in Settings.",
+    408
+  );
+}
+
+function withChatDeadline<T>(promise: Promise<T>, deadlineMs: number): Promise<T> {
+  const remaining = Math.max(0, deadlineMs - Date.now());
+  if (remaining <= 0) return Promise.reject(chatTimeoutError());
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<T>((_, reject) => {
+    timer = setTimeout(() => reject(chatTimeoutError()), remaining);
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  }) as Promise<T>;
+}
 
 async function executeClientSideChat(
   message: string,
@@ -737,6 +773,8 @@ When helping with a multi-step task or problem:
     parts: h.parts.map(p => ({ text: p.text }))
   }));
 
+  const chatDeadline = Date.now() + CHAT_REQUEST_TIMEOUT_MS;
+
   const userParts: any[] = [];
   if (attachedImage) {
     const base64Data = attachedImage.includes('base64,') ? attachedImage.split('base64,')[1] : attachedImage;
@@ -758,14 +796,14 @@ When helping with a multi-step task or problem:
   let response: any;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      response = await client.models.generateContent({
+      response = await withChatDeadline(client.models.generateContent({
         model: 'gemini-3.7-flash',
         contents,
         config: {
           systemInstruction,
           temperature: 0.7
         }
-      });
+      }), chatDeadline);
       break;
     } catch (err: any) {
       if (attempt < 2 && isRetryableChatError(err)) {

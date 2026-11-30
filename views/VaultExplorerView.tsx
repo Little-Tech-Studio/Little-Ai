@@ -95,7 +95,7 @@ const VaultExplorerView: React.FC<VaultExplorerViewProps> = ({ onViewChange, onP
   };
 
   return (
-    <div className="h-full w-full bg-transparent p-3 sm:p-6 overflow-y-auto flex flex-col relative">
+    <div className="h-full w-full bg-transparent p-4 sm:p-6 lg:p-8 overflow-y-auto flex flex-col relative">
       <div className="mb-4 space-y-4 pt-2">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
@@ -109,6 +109,8 @@ const VaultExplorerView: React.FC<VaultExplorerViewProps> = ({ onViewChange, onP
                 {activeFolderId ? 'Folders' : 'Back'}
               </span>
             </button>
+            <div className="flex items-center space-x-3.5">
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]"><i className="fas fa-vault"></i></div>
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                 {activeConfig ? activeConfig.name : 'Little Ai Vault v2.6'}
@@ -116,6 +118,7 @@ const VaultExplorerView: React.FC<VaultExplorerViewProps> = ({ onViewChange, onP
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">
                  {allData.length} Indexed Records
               </p>
+            </div>
             </div>
           </div>
 

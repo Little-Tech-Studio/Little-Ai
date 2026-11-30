@@ -115,7 +115,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="h-full overflow-y-auto p-3 sm:p-6 md:p-10 custom-scrollbar bg-transparent relative">
+    <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-transparent relative">
       
       {/* Universal Back Button */}
       <button 
@@ -126,13 +126,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         <span className="text-[10px] sm:text-xs font-bold tracking-wider">Back</span>
       </button>
 
-      <div className="max-w-4xl mx-auto space-y-6 pb-16 pt-12">
+      <div className="max-w-5xl mx-auto space-y-6 pb-16 pt-12">
         <header className="border-b border-white/10 pb-4 flex items-center justify-between">
           <div>
             <div className="flex items-center space-x-2 flex-wrap gap-y-1">
               <h2 className="text-xl sm:text-2xl font-black text-primary tracking-tight">Settings</h2>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-mono font-bold">3.2 Update Live</span>
-              <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[9px] font-mono font-bold">Little AI 3.2 Flagship Engine</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[9px] font-mono font-bold">3.2 Update Live</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[9px] font-mono font-bold">Little AI 3.2 Flagship Engine</span>
             </div>
             <p className="text-secondary text-[10px] sm:text-xs opacity-60">Profile: {user?.username || 'Guest'}</p>
           </div>

@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { generateImage } from '../services/geminiService';
 import { saveToVault, getFromVault } from '../services/storageService';
 import { AppView } from '../types';
+import { ViewHeader } from '../components/ViewShell';
 
 const ART_STYLES = [
   { id: 'sketch', label: 'Pencil Sketch', icon: 'fa-pencil-alt', promptSuffix: 'highly detailed pencil sketch, graphite textures, artistic shading' },
@@ -66,27 +67,13 @@ const DrawingView: React.FC<DrawingViewProps> = ({ onViewChange, onPlaySound }) 
   };
 
   return (
-    <div className="h-full w-full bg-[#050505] overflow-auto custom-scrollbar p-6 md:p-12 font-sans relative">
+    <div className="h-full w-full bg-transparent overflow-auto custom-scrollbar p-4 sm:p-6 lg:p-8 font-sans relative">
       
-      {/* Universal Back Button */}
-      <button 
-        onClick={() => onViewChange(AppView.CHAT)}
-        className="fixed top-8 left-32 z-[100] flex items-center space-x-3 px-6 py-3 bg-white/5 border border-white/10 rounded-2xl text-primary/60 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all backdrop-blur-3xl group shadow-2xl"
-      >
-        <i className="fas fa-chevron-left text-[10px] group-hover:-translate-x-1 transition-transform"></i>
-        <span className="text-[10px] font-black uppercase tracking-[0.2em]">Return to Link</span>
-      </button>
-
-      <div className="max-w-6xl mx-auto space-y-12 pt-20">
+      
+      <div className="max-w-5xl mx-auto space-y-6">
         
         {/* Header */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center px-4 py-1.5 bg-pink-500/10 border border-pink-500/20 rounded-full">
-            <span className="text-[10px] font-black text-pink-500 uppercase tracking-[0.3em]">Little Ai Art Studio</span>
-          </div>
-          <h1 className="text-5xl font-black text-white tracking-tighter">AI Drawing</h1>
-          <p className="text-gray-500 max-w-xl mx-auto text-sm">Turn your thoughts into artistic sketches and paintings. Saved to 1TB Vault.</p>
-        </div>
+        <ViewHeader icon="fa-paintbrush" title="AI Drawing" subtitle="Turn your thoughts into artistic sketches and paintings. Saved to 1TB Vault." actions={<button onClick={() => onViewChange(AppView.CHAT)} className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center space-x-2 transition-all cursor-pointer"><i className="fas fa-chevron-left text-[10px]"></i><span>Back</span></button>} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Controls Sidebar */}

@@ -255,12 +255,12 @@ export default router;`;
             <span className="text-xs font-bold">Back</span>
           </button>
 
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-emerald-400 shadow-lg backdrop-blur-3xl shrink-0">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
              <i className="fas fa-server text-lg sm:text-xl"></i>
           </div>
           <div>
-            <h2 className="text-xl sm:text-3xl font-black text-white tracking-tighter">API Architect v3.0</h2>
-            <p className="text-[8px] sm:text-[10px] font-black text-gray-400 uppercase tracking-widest">Universal Backend Synthesis Engine</p>
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">API Architect v3.0</h2>
+            <p className="text-xs text-gray-400">Universal Backend Synthesis Engine</p>
           </div>
         </div>
 

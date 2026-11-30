@@ -201,11 +201,11 @@ export const AgenticDashboardView: React.FC<AgenticDashboardViewProps> = ({
   const queuedCount = tasks.filter(t => t.status === 'queued').length;
 
   return (
-    <div className="min-h-full p-4 sm:p-6 md:p-10 text-white relative custom-scrollbar pb-24">
+    <div className="min-h-full p-4 sm:p-6 lg:p-8 text-white relative custom-scrollbar pb-24">
       {/* Top Banner Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-white/10 pb-5">
         <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-600 via-rose-500 to-purple-600 flex items-center justify-center text-white text-xl shadow-[0_0_25px_rgba(236,72,153,0.4)]">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
             <i className="fas fa-robot animate-pulse"></i>
           </div>
           <div>
@@ -213,11 +213,11 @@ export const AgenticDashboardView: React.FC<AgenticDashboardViewProps> = ({
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
                 My AI v3.2 Agentic Dashboard
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-mono font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap">
                 Autonomous Core Active
               </span>
             </div>
-            <p className="text-xs text-gray-400 font-medium mt-0.5">
+            <p className="text-xs text-gray-400 mt-0.5">
               Real-time multi-agent execution, task timeline tracking & autonomous mission control
             </p>
           </div>

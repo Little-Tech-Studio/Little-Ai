@@ -270,15 +270,15 @@ export const IntegrationsView: React.FC<IntegrationsViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-white/10 shrink-0">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 bg-transparent flex items-center justify-center shrink-0">
-              <img src="/assets/aistudio/file_000000001d648208b41597b0b973c41d_46c5f3da.png" alt="Brand Icon" className="w-full h-full object-contain" />
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
+              <i className="fas fa-puzzle-piece"></i>
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight uppercase">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight">
                   Apps &amp; Integrations
                 </h1>
-                <span className="px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[10px] font-bold border border-pink-500/30">
+                <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap">
                   Universal Plugin Store
                 </span>
               </div>

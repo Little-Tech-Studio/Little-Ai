@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { analyzeApk } from '../services/geminiService';
 import { saveToVault, getFromVault } from '../services/storageService';
 import { AppView } from '../types';
+import { ViewHeader } from '../components/ViewShell';
 
 interface AppAnalystViewProps {
   onPlaySound?: (type: 'click' | 'settings' | 'scroll' | 'outside') => void;
@@ -231,7 +232,7 @@ const AppAnalystView: React.FC<AppAnalystViewProps> = ({ onPlaySound, onViewChan
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col relative overflow-hidden bg-transparent p-4 sm:p-8 overflow-y-auto custom-scrollbar order-1">
+      <div className="flex-1 flex flex-col relative overflow-hidden bg-transparent p-4 sm:p-6 lg:p-8 overflow-y-auto custom-scrollbar order-1">
         <div className="flex items-center justify-between pb-2 mb-4 border-b border-white/10">
           <button 
             onClick={() => { onPlaySound?.('click'); onViewChange(AppView.CHAT); }}
@@ -241,21 +242,10 @@ const AppAnalystView: React.FC<AppAnalystViewProps> = ({ onPlaySound, onViewChan
             <i className="fas fa-chevron-left text-[10px] group-hover:-translate-x-0.5 transition-transform"></i>
             <span className="text-xs font-bold">Back</span>
           </button>
-          <div className="text-[10px] font-mono text-emerald-400">Little AI Analyst v2.6</div>
+          <div className="text-[10px] font-mono text-[var(--accent)]">Little AI Analyst v2.6</div>
         </div>
-        <div className="max-w-4xl mx-auto space-y-8 pb-32 pt-2">
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center px-4 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full mb-1 backdrop-blur-3xl shadow-xl">
-              <div className="w-2 h-2 rounded-full mr-2.5 bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]"></div>
-              <span className="text-[9px] font-black text-emerald-400 uppercase tracking-[0.3em]">Deep Synthesis Protocol</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tighter text-white leading-none">
-              App Analyst v2.6
-            </h2>
-            <p className="text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] max-w-lg mx-auto leading-relaxed">
-              Transform binaries into structured intelligence. Generate Master Blueprints and reconstruction prompts in real-time.
-            </p>
-          </div>
+        <div className="max-w-5xl mx-auto space-y-6 pb-20">
+          <ViewHeader icon="fa-microchip" title="App Analyst v2.6" subtitle="Transform binaries into structured intelligence. Generate Master Blueprints and reconstruction prompts in real-time." />
 
           <div className="flex flex-col items-center space-y-10">
             {(isSelfScanning || loading) ? (

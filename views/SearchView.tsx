@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { searchWithGemini, searchWithMaps } from '../services/geminiService';
 import { SearchResult, AppView } from '../types';
+import { ViewHeader } from '../components/ViewShell';
 
 const SEARCH_HISTORY_KEY = 'little_ai_search_history';
 const MAX_HISTORY_ITEMS = 12;
@@ -149,36 +150,13 @@ const SearchView: React.FC<SearchViewProps> = ({ onViewChange, onPlaySound }) =>
   };
 
   return (
-    <div className="h-full overflow-y-auto p-4 md:p-8 custom-scrollbar bg-transparent relative">
+    <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-transparent relative">
       
-      {/* Universal Back Button */}
-      <button 
-        onClick={() => onViewChange(AppView.CHAT)}
-        className="fixed top-20 md:top-8 left-6 md:left-32 z-[100] flex items-center space-x-3 px-6 py-3 bg-white/5 border border-white/10 rounded-2xl text-primary/60 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all backdrop-blur-3xl group shadow-2xl"
-      >
-        <i className="fas fa-chevron-left text-[10px] group-hover:-translate-x-1 transition-transform"></i>
-        <span className="text-[10px] font-black uppercase tracking-[0.2em]">Return to Link</span>
-      </button>
-
-      <div className="max-w-4xl mx-auto space-y-12 pt-20">
+      
+      <div className="max-w-5xl mx-auto space-y-6">
         
         {/* Header Section */}
-        <div className="text-center space-y-4 pt-10">
-          <div className={`inline-flex items-center px-6 py-2 ${mapMode ? 'bg-blue-500/10 border-blue-500/20' : 'bg-green-500/10 border-green-500/20'} border rounded-full mb-2 backdrop-blur-3xl shadow-2xl`}>
-            <div className={`w-2 h-2 rounded-full mr-3 ${mapMode ? 'bg-blue-500' : 'bg-green-500'} animate-pulse`}></div>
-            <span className={`text-[10px] font-black ${mapMode ? 'text-blue-500' : 'text-green-500'} uppercase tracking-[0.3em]`}>
-              {mapMode ? 'Local Intelligence Engaged' : 'Little Ai Grounding Online'}
-            </span>
-          </div>
-          <h2 className="text-6xl font-black tracking-tighter text-white leading-[0.9]">
-            {mapMode ? 'Location Discovery' : 'Web Intelligence'}
-          </h2>
-          <p className="text-gray-500 text-[11px] font-black uppercase tracking-[0.4em] max-w-lg mx-auto leading-relaxed opacity-60">
-            {mapMode 
-              ? 'Hyper-Local Search Protocol Active' 
-              : 'Global Knowledge Synchronization Layer'}
-          </p>
-        </div>
+        <ViewHeader icon="fa-globe" title={mapMode ? 'Location Discovery' : 'Web Intelligence'} subtitle={mapMode ? 'Hyper-local search, places and directions.' : 'Global knowledge, grounded in live web results.'} actions={<button onClick={() => onViewChange(AppView.CHAT)} className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center space-x-2 transition-all cursor-pointer"><i className="fas fa-chevron-left text-[10px]"></i><span>Back</span></button>} />
 
         {/* Search Input Area */}
         <div className="space-y-10">

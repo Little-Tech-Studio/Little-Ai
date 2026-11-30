@@ -232,11 +232,11 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
   };
 
   return (
-    <div className="min-h-full p-4 sm:p-6 md:p-10 text-white relative custom-scrollbar pb-24">
+    <div className="min-h-full p-4 sm:p-6 lg:p-8 text-white relative custom-scrollbar pb-24">
       {/* Top Banner Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-white/10 pb-5">
         <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-600 via-blue-500 to-pink-600 flex items-center justify-center text-white text-xl shadow-[0_0_25px_rgba(14,165,233,0.4)]">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
             <i className="fas fa-calendar-alt"></i>
           </div>
           <div>
@@ -244,11 +244,11 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
                 Google Calendar & Day Manager
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-mono font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap">
                 Firebase & Google Workspace
               </span>
             </div>
-            <p className="text-xs text-gray-400 font-medium mt-0.5">
+            <p className="text-xs text-gray-400 mt-0.5">
               Sync Google Calendar, ask My AI to add meetings, set reminders, or reschedule your entire day
             </p>
           </div>

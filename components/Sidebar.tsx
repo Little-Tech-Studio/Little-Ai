@@ -54,21 +54,21 @@ const Sidebar: React.FC<SidebarProps> = ({
     { view: AppView.ORCHESTRATOR, icon: 'fa-diagram-successor', label: 'Autonomous Orchestrator', version: 'Queue AI' },
     { view: AppView.AFFIRMATIONS, icon: 'fa-sun', label: 'Daily Affirmations', version: 'Gemini AI' },
     { view: AppView.INTEGRATIONS, icon: 'fa-puzzle-piece', label: 'Apps & Integrations', version: 'Plugin Store' },
-    { view: AppView.AGENTIC_DASHBOARD, icon: 'fa-robot', label: 'Agent Mission Control', version: 'v3.2 Live' },
-    { view: AppView.SOCIAL_LINK, icon: 'fa-share-nodes', label: 'WhatsApp & Insta Hub', version: 'v3.2 Live' },
-    { view: AppView.CALENDAR_SYNC, icon: 'fa-calendar-days', label: 'Calendar & Day Planner', version: 'v3.2 Live' },
-    { view: AppView.TERMINAL, icon: 'fa-terminal', label: 'Terminal Mode', version: '3.2 Live' },
-    { view: AppView.CURSOR_IDE, icon: 'fa-laptop-code', label: 'Cursor IDE', version: '3.2 Live' },
-    { view: AppView.GMAIL, icon: 'fa-cubes', label: 'Workspace Hub', version: '3.2 Live' },
-    { view: AppView.API_ARCHITECT, icon: 'fa-server', label: 'API Architect', version: '3.2 Live' },
-    { view: AppView.APP_BUILDER, icon: 'fa-cube', label: 'App Builder (APK & Web)', version: '3.2 Live' },
-    { view: AppView.APP_ANALYST, icon: 'fa-shield-halved', label: 'App Analyst', version: '3.2 Live' },
-    { view: AppView.VAULT_EXPLORER, icon: 'fa-vault', label: 'Vault (100GB)', version: '3.2 Live' },
-    { view: AppView.IMAGE, icon: 'fa-paintbrush', label: 'Image Lab (Multimodal)', version: '3.2 Live' },
-    { view: AppView.CODE, icon: 'fa-code', label: 'Code Master', version: '3.2 Live' },
-    { view: AppView.VISION, icon: 'fa-eye', label: 'Vision Hub', version: '3.2 Live' },
-    { view: AppView.SEARCH, icon: 'fa-globe', label: 'Web Intelligence', version: '3.2 Live' },
-    { view: AppView.VIDEO, icon: 'fa-film', label: 'Video Render', version: '3.2 Live' },
+    { view: AppView.AGENTIC_DASHBOARD, icon: 'fa-robot', label: 'Agent Mission Control', version: 'v3.2' },
+    { view: AppView.SOCIAL_LINK, icon: 'fa-share-nodes', label: 'WhatsApp & Insta Hub', version: 'v3.2' },
+    { view: AppView.CALENDAR_SYNC, icon: 'fa-calendar-days', label: 'Calendar & Day Planner', version: 'v3.2' },
+    { view: AppView.TERMINAL, icon: 'fa-terminal', label: 'Terminal Mode', version: 'v3.2' },
+    { view: AppView.CURSOR_IDE, icon: 'fa-laptop-code', label: 'Cursor IDE', version: 'v3.2' },
+    { view: AppView.GMAIL, icon: 'fa-cubes', label: 'Workspace Hub', version: 'v3.2' },
+    { view: AppView.API_ARCHITECT, icon: 'fa-server', label: 'API Architect', version: 'v3.2' },
+    { view: AppView.APP_BUILDER, icon: 'fa-cube', label: 'App Builder (APK & Web)', version: 'v3.2' },
+    { view: AppView.APP_ANALYST, icon: 'fa-shield-halved', label: 'App Analyst', version: 'v3.2' },
+    { view: AppView.VAULT_EXPLORER, icon: 'fa-vault', label: 'Vault (100GB)', version: 'v3.2' },
+    { view: AppView.IMAGE, icon: 'fa-paintbrush', label: 'Image Lab (Multimodal)', version: 'v3.2' },
+    { view: AppView.CODE, icon: 'fa-code', label: 'Code Master', version: 'v3.2' },
+    { view: AppView.VISION, icon: 'fa-eye', label: 'Vision Hub', version: 'v3.2' },
+    { view: AppView.SEARCH, icon: 'fa-globe', label: 'Web Intelligence', version: 'v3.2' },
+    { view: AppView.VIDEO, icon: 'fa-film', label: 'Video Render', version: 'v3.2' },
   ];
 
   const handleToolClick = (view: AppView) => {
@@ -107,10 +107,10 @@ const Sidebar: React.FC<SidebarProps> = ({
           onClick={() => { setIsToolsExpanded(!isToolsExpanded); onPlaySettings?.(); }}
           title="Instruments & Tools Drawer"
           className={`w-10 h-10 md:w-11 md:h-11 relative flex items-center justify-center transition-all duration-300 mb-3 rounded-xl ${
-            isToolsExpanded ? 'sidebar-active text-white shadow-lg ring-2 ring-pink-500/50' : `${iconColorClass} bg-white/10 backdrop-blur-xl border border-white/10 hover:bg-white/20`
+            isToolsExpanded ? 'sidebar-active text-white shadow-md' : `${iconColorClass} bg-white/10 backdrop-blur-xl border border-white/10 hover:bg-white/20`
           }`}
         >
-          <i className={`fas ${isToolsExpanded ? 'fa-times' : 'fa-grip'} text-sm text-pink-400`}></i>
+          <i className={`fas ${isToolsExpanded ? 'fa-times' : 'fa-grip'} text-sm`}></i>
         </button>
 
         <div className="flex-1 w-full flex flex-col items-center space-y-3 overflow-y-auto custom-scrollbar py-1">
@@ -129,7 +129,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             title="Chat Studio"
             className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl transition-all ${currentView === AppView.CHAT ? 'sidebar-active text-white shadow-md' : `${iconColorClass} bg-white/10 border border-white/10 hover:bg-white/20`}`}
           >
-            <i className="fas fa-comment-dots text-xs text-pink-400"></i>
+            <i className="fas fa-comment-dots text-xs"></i>
           </button>
 
           {/* Autonomous Orchestrator Quick Button */}
@@ -138,14 +138,14 @@ const Sidebar: React.FC<SidebarProps> = ({
             title="Autonomous Orchestrator"
             className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl transition-all ${currentView === AppView.ORCHESTRATOR ? 'sidebar-active text-white shadow-md' : `${iconColorClass} bg-white/10 border border-white/10 hover:bg-white/20`}`}
           >
-            <i className="fas fa-diagram-successor text-xs text-violet-400"></i>
+            <i className="fas fa-diagram-successor text-xs"></i>
           </button>
 
           {/* Coder Studio Mode (Terminal) */}
           <button
             onClick={() => { onViewChange(AppView.CURSOR_IDE); setIsToolsExpanded(false); }}
             title="Cursor Coder Studio"
-            className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl transition-all ${currentView === AppView.CURSOR_IDE ? 'bg-pink-600 text-white shadow-lg ring-2 ring-pink-500/40' : `${iconColorClass} bg-white/10 border border-white/10 hover:bg-white/20`}`}
+            className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl transition-all ${currentView === AppView.CURSOR_IDE ? 'sidebar-active text-white shadow-md' : `${iconColorClass} bg-white/10 border border-white/10 hover:bg-white/20`}`}
           >
             <i className="fas fa-terminal text-xs"></i>
           </button>
@@ -176,7 +176,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             title="Chat History"
             className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl transition-all ${currentView === AppView.HISTORY ? 'sidebar-active text-white shadow-md' : `${iconColorClass} bg-white/10 border border-white/10 hover:bg-white/20`}`}
           >
-            <i className="fas fa-history text-xs text-gray-300"></i>
+            <i className="fas fa-history text-xs"></i>
           </button>
         </div>
 
@@ -249,7 +249,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             <div className="mb-2">
               <PWAInstallButton 
                 variant="full" 
-                className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white text-xs font-bold shadow-md transition-all cursor-pointer"
+                className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-xl bg-[var(--accent)] hover:opacity-90 text-white text-xs font-bold shadow-md transition-all cursor-pointer"
               />
             </div>
 
@@ -258,18 +258,14 @@ const Sidebar: React.FC<SidebarProps> = ({
                 key={idx}
                 onClick={() => handleToolClick(tool.view)}
                 className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all text-left ${
-                  currentView === tool.view ? 'bg-pink-600 text-white shadow-md' : `${iconColorClass} hover:bg-white/10`
+                  currentView === tool.view ? 'sidebar-active text-white shadow-md' : `${iconColorClass} hover:bg-white/10`
                 }`}
               >
                 <div className="flex items-center space-x-2.5 min-w-0 flex-1">
-                  <i className={`fas ${tool.icon} text-xs w-4 text-center shrink-0 ${currentView === tool.view ? 'text-white' : 'text-pink-400'}`}></i>
+                  <i className={`fas ${tool.icon} text-xs w-4 text-center shrink-0 ${currentView === tool.view ? 'text-white' : 'text-[var(--accent)]'}`}></i>
                   <span className="text-[10px] md:text-xs font-bold tracking-wide truncate">{tool.label}</span>
                 </div>
-                <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded-md shrink-0 ml-1.5 ${
-                  tool.version.includes('3.2')
-                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                }`}>
+                <span className="text-[8px] font-mono px-1.5 py-0.5 rounded-md shrink-0 ml-1.5 bg-white/5 text-white/70 border border-white/10">
                   {tool.version}
                 </span>
               </button>
@@ -279,11 +275,11 @@ const Sidebar: React.FC<SidebarProps> = ({
           <div className="pt-3 border-t border-white/10 flex flex-col space-y-1 text-[9px] text-gray-400 font-mono">
             <div className="flex items-center justify-between">
               <span>My AI Platform</span>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">v3.2 Active</span>
+              <span className="px-2 py-0.5 rounded-md bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] font-bold border border-[rgba(var(--accent-rgb),0.35)]">v3.2 Active</span>
             </div>
-            <div className="flex items-center justify-between text-[8px] text-pink-400 font-semibold">
+            <div className="flex items-center justify-between text-[8px] text-[var(--accent)] font-semibold">
               <span>Engine</span>
-              <span className="px-1.5 py-0.5 rounded bg-pink-950/40 text-pink-300 border border-pink-700/50">My AI v3.2 Agent</span>
+              <span className="px-1.5 py-0.5 rounded bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)]">My AI v3.2 Agent</span>
             </div>
           </div>
         </div>

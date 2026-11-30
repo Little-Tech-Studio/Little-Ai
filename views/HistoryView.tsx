@@ -19,7 +19,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ sessions, onSelect, onDelete,
   );
 
   return (
-    <div className="h-full overflow-y-auto p-3 sm:p-6 md:p-12 custom-scrollbar bg-transparent relative">
+    <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-transparent relative">
       
       {/* Universal Back Button */}
       <button 
@@ -30,14 +30,14 @@ const HistoryView: React.FC<HistoryViewProps> = ({ sessions, onSelect, onDelete,
         <span className="text-[10px] sm:text-xs font-bold tracking-wider">Back</span>
       </button>
 
-      <div className="max-w-6xl mx-auto space-y-6 pt-12 sm:pt-16">
+      <div className="max-w-5xl mx-auto space-y-6 pt-12">
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center px-3 py-1 bg-pink-500/10 border border-pink-500/20 rounded-full">
-              <span className="text-[9px] sm:text-[10px] font-bold text-pink-500 uppercase tracking-widest">Archive</span>
+            <div className="inline-flex items-center px-2.5 py-0.5 bg-[rgba(var(--accent-rgb),0.12)] border border-[rgba(var(--accent-rgb),0.35)] rounded-full">
+              <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-widest">Archive</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white">Chat History</h2>
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">Chat History</h2>
             <p className="text-gray-400 text-xs max-w-md">Review and resume your previous conversations stored in local memory.</p>
           </div>
           

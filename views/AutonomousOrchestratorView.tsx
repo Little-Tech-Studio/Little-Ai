@@ -81,14 +81,14 @@ export const AutonomousOrchestratorView: React.FC<AutonomousOrchestratorViewProp
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
           <div className="space-y-1">
             <div className="flex items-center space-x-2.5">
-              <div className="w-10 h-10 rounded-xl bg-violet-600/20 border border-violet-500/35 text-violet-300 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
                 <i className="fas fa-diagram-successor text-base"></i>
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
                   Autonomous Orchestrator
                 </h1>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-gray-400">
                   Multi-step Gemini reasoning pipeline linking Email Drafts, Flowcharts, Calendar Events, Code, and Agents
                 </p>
               </div>
@@ -197,7 +197,7 @@ export const AutonomousOrchestratorView: React.FC<AutonomousOrchestratorViewProp
                 <i className="fas fa-layer-group text-lg"></i>
               </div>
               <h3 className="text-sm font-bold text-white">Execution Queue Is Empty</h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+              <p className="text-xs text-gray-400 max-w-md mx-auto">
                 Enter any compound goal above—or try the quick preset—to decompose it into sequential automated steps across Little AI’s studios.
               </p>
               <button
@@ -237,7 +237,7 @@ export const AutonomousOrchestratorView: React.FC<AutonomousOrchestratorViewProp
                       </span>
                     </div>
                     <h3 className="text-sm sm:text-base font-bold text-white break-words">{wf.goal}</h3>
-                    <p className="text-xs text-slate-400">{wf.summary}</p>
+                    <p className="text-xs text-gray-400">{wf.summary}</p>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
@@ -319,7 +319,7 @@ export const AutonomousOrchestratorView: React.FC<AutonomousOrchestratorViewProp
                                   {meta.label}
                                 </span>
                               </div>
-                              <p className="text-xs text-slate-400 mt-0.5">{step.description}</p>
+                              <p className="text-xs text-gray-400 mt-0.5">{step.description}</p>
                               {step.outputSummary && (
                                 <p className="text-xs text-emerald-300 mt-1.5 font-medium">
                                   {step.outputSummary}

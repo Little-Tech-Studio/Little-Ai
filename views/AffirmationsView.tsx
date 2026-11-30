@@ -244,7 +244,7 @@ export const AffirmationsView: React.FC<AffirmationsViewProps> = ({
   }, [isBreatheActive]);
 
   return (
-    <div className="min-h-full p-4 sm:p-6 md:p-10 text-white relative custom-scrollbar pb-28">
+    <div className="min-h-full p-4 sm:p-6 lg:p-8 text-white relative custom-scrollbar pb-28">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-6 right-6 z-[200] px-4 py-2.5 rounded-2xl bg-black/85 border border-pink-500/40 text-white text-xs font-bold shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-top-4 flex items-center space-x-2">
@@ -256,7 +256,7 @@ export const AffirmationsView: React.FC<AffirmationsViewProps> = ({
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-white/10 pb-5">
         <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 via-rose-500 to-amber-400 flex items-center justify-center text-white text-xl shadow-[0_0_30px_rgba(236,72,153,0.35)]">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
             <i className="fas fa-sun animate-pulse"></i>
           </div>
           <div>
@@ -264,11 +264,11 @@ export const AffirmationsView: React.FC<AffirmationsViewProps> = ({
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
                 Daily Affirmations & Mindful Sanctuary
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 text-[10px] font-mono font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap">
                 Gemini Powered
               </span>
             </div>
-            <p className="text-xs text-gray-400 font-medium mt-0.5">
+            <p className="text-xs text-gray-400 mt-0.5">
               Personalized affirmations tuned to your active conversation context, mood & inner goals
             </p>
           </div>

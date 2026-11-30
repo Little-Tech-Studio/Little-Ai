@@ -12,7 +12,7 @@ import {
   OrchestratorStep,
   OrchestratorWorkflow
 } from '../types';
-import { generateFlowchart, generateCodeWithGemini } from './geminiService';
+import { generateFlowchart, generateCodeWithGemini, chatWithGemini } from './geminiService';
 import { triggerNewAgentMission, scheduleNewSocialPost } from './agentService';
 import { createCalendarEvent, CalendarEvent } from './googleWorkspaceService';
 import { memoryVault } from './memoryService';
@@ -59,7 +59,15 @@ class OrchestratorQueueManager {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          this.workflows = parsed;
+          // A queue left mid-run by a refresh or closed app resumes
+          // instead of stalling on a stale 'running' step.
+          this.workflows = parsed.map((w: OrchestratorWorkflow) => ({
+            ...w,
+            status: w.status === 'running' ? 'queued' : w.status,
+            steps: (w.steps || []).map((s: OrchestratorStep) =>
+              s.status === 'running' ? { ...s, status: 'queued' } : s
+            )
+          }));
         }
       }
     } catch (e) {
@@ -110,6 +118,11 @@ class OrchestratorQueueManager {
   public subscribe(listener: (workflows: OrchestratorWorkflow[]) => void): () => void {
     this.listeners.add(listener);
     listener(this.getWorkflows());
+    // Real-time resume: if a workflow was queued or running when the
+    // app closed, keep executing it live as soon as anyone listens.
+    if (!this.isProcessing && this.workflows.some(w => w.status === 'queued' || w.status === 'running')) {
+      void this.processQueue();
+    }
     return () => {
       this.listeners.delete(listener);
     };
@@ -142,6 +155,26 @@ class OrchestratorQueueManager {
       }
     } catch (e) {
       console.warn('[Orchestrator] Server planner unreachable, using local analyzer:', e);
+    }
+
+    // Live Gemini planning: the /api planner only runs on the Node
+    // backend, so on static hosting plan with the live chat model
+    // (with its automatic 503/429 retry) before the keyword plan.
+    if (!planData) {
+      try {
+        const planReply = await chatWithGemini(
+          `Decompose this goal into 2 to 5 sequential steps for Little AI's autonomous orchestrator. Reply ONLY with a JSON object, no other text: {"summary": "one short sentence", "steps": [{"title": "step title", "actionType": "one of draft_email, create_flowchart, schedule_calendar, schedule_social, launch_agent, generate_code, save_memory", "description": "what this step does", "payload": {}}]}. Goal: ${cleanGoal}`,
+          [],
+          'fast',
+          null,
+          false,
+          'en',
+          []
+        );
+        planData = parsePlanJson(planReply.text);
+      } catch {
+        // Fall through to the local keyword plan below.
+      }
     }
 
     const fallbackSteps = buildLocalFallbackPlan(cleanGoal);
@@ -497,6 +530,34 @@ class OrchestratorQueueManager {
         };
       }
     }
+  }
+}
+
+function parsePlanJson(text: string): {
+  summary?: string;
+  steps: Array<{
+    title: string;
+    actionType: OrchestratorActionType;
+    description: string;
+    payload?: Record<string, any>;
+  }>;
+} | null {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try {
+    const parsed = JSON.parse(text.slice(start, end + 1));
+    if (!parsed || !Array.isArray(parsed.steps) || parsed.steps.length === 0) return null;
+    const steps = parsed.steps.filter(
+      (s: any) => s && typeof s.title === 'string' && isValidActionType(s.actionType)
+    );
+    if (steps.length === 0) return null;
+    return {
+      summary: typeof parsed.summary === 'string' ? parsed.summary : undefined,
+      steps
+    };
+  } catch {
+    return null;
   }
 }
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AppView, OrchestratorActionType, OrchestratorWorkflow } from '../types';
 import { orchestratorService } from '../services/orchestratorService';
+import { ViewHeader } from '../components/ViewShell';
 
 interface AutonomousOrchestratorViewProps {
   onViewChange: (view: AppView) => void;
@@ -73,66 +74,65 @@ export const AutonomousOrchestratorView: React.FC<AutonomousOrchestratorViewProp
     (sum, wf) => sum + wf.steps.filter(s => s.status === 'queued' || s.status === 'running').length,
     0
   );
+  const isLive = workflows.some(wf => wf.status === 'running' || wf.status === 'queued');
 
   return (
     <div className="view-container flex flex-col h-full w-full min-w-0 text-white overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 animate-in fade-in duration-300">
       <div className="max-w-5xl mx-auto w-full space-y-6 pb-20">
-        {/* Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
-                <i className="fas fa-diagram-successor text-base"></i>
-              </div>
-              <div>
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                  Autonomous Orchestrator
-                </h1>
-                <p className="text-xs text-gray-400">
-                  Multi-step Gemini reasoning pipeline linking Email Drafts, Flowcharts, Calendar Events, Code, and Agents
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                onPlaySound?.('click');
-                orchestratorService.clearCompleted();
-              }}
-              className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 whitespace-nowrap cursor-pointer"
-            >
-              Clear Completed
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onPlaySound?.('click');
-                onViewChange(AppView.CHAT);
-              }}
-              className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 whitespace-nowrap cursor-pointer"
-            >
-              <i className="fas fa-arrow-left mr-1.5 text-[11px]"></i>
-              Back to Chat
-            </button>
-          </div>
-        </div>
+        <ViewHeader
+          icon="fa-diagram-successor"
+          title="Autonomous Orchestrator"
+          subtitle="Multi-step Gemini reasoning pipeline linking Email Drafts, Flowcharts, Calendar Events, Code, and Agents. Steps run live, one after another."
+          badge="v3.2"
+          actions={
+            <>
+              {isLive && (
+                <span className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                  </span>
+                  Live
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  onPlaySound?.('click');
+                  orchestratorService.clearCompleted();
+                }}
+                className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 whitespace-nowrap cursor-pointer"
+              >
+                Clear Completed
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onPlaySound?.('click');
+                  onViewChange(AppView.CHAT);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 whitespace-nowrap cursor-pointer"
+              >
+                <i className="fas fa-arrow-left mr-1.5 text-[11px]"></i>
+                Back to Chat
+              </button>
+            </>
+          }
+        />
 
         {/* Metrics Strip */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-xl glass-panel border border-white/10">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Queued Workflows</div>
-            <div className="text-xl font-bold tabular-nums text-white mt-0.5">{workflows.length}</div>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="p-2.5 sm:p-3.5 rounded-xl glass-panel border border-white/10 min-w-0">
+            <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-400 leading-tight">Queued Workflows</div>
+            <div className="text-lg sm:text-xl font-bold tabular-nums text-white mt-0.5">{workflows.length}</div>
           </div>
-          <div className="p-3.5 rounded-xl glass-panel border border-white/10">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Active / Queued Steps</div>
-            <div className="text-xl font-bold tabular-nums text-amber-300 mt-0.5">{totalQueuedOrRunning}</div>
+          <div className="p-2.5 sm:p-3.5 rounded-xl glass-panel border border-white/10 min-w-0">
+            <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-400 leading-tight">Active Steps</div>
+            <div className="text-lg sm:text-xl font-bold tabular-nums text-amber-300 mt-0.5">{totalQueuedOrRunning}</div>
           </div>
-          <div className="p-3.5 rounded-xl glass-panel border border-white/10">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Steps Completed</div>
-            <div className="text-xl font-bold tabular-nums text-emerald-400 mt-0.5">{totalCompletedSteps}</div>
+          <div className="p-2.5 sm:p-3.5 rounded-xl glass-panel border border-white/10 min-w-0">
+            <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-400 leading-tight">Steps Completed</div>
+            <div className="text-lg sm:text-xl font-bold tabular-nums text-emerald-400 mt-0.5">{totalCompletedSteps}</div>
           </div>
         </div>
 
@@ -165,7 +165,7 @@ export const AutonomousOrchestratorView: React.FC<AutonomousOrchestratorViewProp
                   key={i}
                   type="button"
                   onClick={() => setGoalInput(ex)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-300 text-left truncate max-w-[260px] cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-300 text-left truncate max-w-[calc(100vw-4.5rem)] sm:max-w-[260px] cursor-pointer"
                   title={ex}
                 >
                   {ex}

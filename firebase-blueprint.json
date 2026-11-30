@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account profile settings and active workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "The authenticated user UID." },
+        "email": { "type": "string", "maxLength": 254, "description": "Primary user email address." },
+        "displayName": { "type": "string", "maxLength": 120, "description": "Display nickname profile name." },
+        "theme": { "type": "string", "maxLength": 32, "description": "Interface slate theme preference." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when details last synced." }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "MemoryEntry": {
+      "title": "MemoryEntry",
+      "description": "Persistent cross-session memory entries stored privately per user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique memory ID." },
+        "content": { "type": "string", "maxLength": 2000, "description": "Remembered fact or user instruction." },
+        "timestamp": { "type": "number", "description": "Numeric capture timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." }
+      },
+      "required": ["id", "content", "timestamp", "createdAt"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Saved active AI chat conversation threads.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique session ID." },
+        "title": { "type": "string", "maxLength": 200, "description": "Generated conversational title." },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "UID of the session owner." },
+        "messages": { "type": "array", "description": "Bounded serial array of chat messages." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last edit server timestamp." }
+      },
+      "required": ["id", "userId", "title", "messages", "updatedAt"]
+    },
+    "WorkspaceLog": {
+      "title": "WorkspaceLog",
+      "description": "Historical audit trails of workspace integrations successfully performed.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique record log ID." },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "UID of user executing action." },
+        "service": { "type": "string", "maxLength": 64, "description": "Workspace service affected." },
+        "action": { "type": "string", "maxLength": 240, "description": "Descriptive log action executed." },
+        "targetUrl": { "type": "string", "maxLength": 512, "description": "Optional clickable workspace item url." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Server timestamp when transaction occurred." }
+      },
+      "required": ["id", "userId", "service", "action", "timestamp"]
+    },
+    "SessionSnapshot": {
+      "title": "SessionSnapshot",
+      "description": "Downloadable and shareable snapshot of active view, user settings, and chat context (no PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique snapshot ID." },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "UID of snapshot owner." },
+        "ownerDisplayName": { "type": "string", "maxLength": 80, "description": "Non-PII display label." },
+        "title": { "type": "string", "maxLength": 160, "description": "Human-friendly snapshot title." },
+        "version": { "type": "string", "maxLength": 24, "description": "Snapshot schema version." },
+        "activeView": { "type": "string", "maxLength": 64, "description": "Active AppView at capture time." },
+        "activeSessionId": { "type": "string", "maxLength": 128, "description": "Active chat session ID." },
+        "isPublic": { "type": "boolean", "description": "Whether direct share-by-ID access is allowed." },
+        "capturedAtMs": { "type": "number", "description": "Client capture epoch milliseconds." },
+        "settings": { "type": "object", "description": "Captured non-secret application settings map." },
+        "sessions": { "type": "array", "description": "Bounded array of captured chat sessions." },
+        "memories": { "type": "array", "description": "Bounded array of captured memory items." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "version",
+        "activeView",
+        "isPublic",
+        "capturedAtMs",
+        "settings",
+        "sessions",
+        "memories",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Individually namespaced user settings profile records."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": "MemoryEntry",
+      "description": "User-owned cross-session permanent memory vault entries."
+    },
+    "/chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "Stored conversational threads owned by users."
+    },
+    "/workspace_logs/{logId}": {
+      "schema": "WorkspaceLog",
+      "description": "Persistent record logs of active Workspace linkages."
+    },
+    "/session_snapshots/{snapshotId}": {
+      "schema": "SessionSnapshot",
+      "description": "Saved and shareable application state snapshots."
+    }
+  }
+}

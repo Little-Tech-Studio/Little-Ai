@@ -1,0 +1,12 @@
+{
+  "name": "Remix: Little Ai",
+  "description": "An all-in-one AI platform showcasing the power of Gemini: Chat, Vision, Real-time Voice, Image Generation, Web-grounded Search, complete Google Workspace integration, and live Firebase synchronization.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

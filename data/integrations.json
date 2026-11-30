@@ -1,0 +1,34 @@
+{
+  "connectedApps": {},
+  "serverSecrets": {},
+  "auditLogs": [
+    {
+      "id": "log_revoke_1793805732671",
+      "timestamp": "2026-11-04T15:22:12.671Z",
+      "pluginId": "spotify",
+      "appName": "spotify",
+      "action": "OAuth Revocation & Disconnect",
+      "status": "success",
+      "details": "Removed encrypted OAuth record from Firestore."
+    },
+    {
+      "id": "log_oauth_1793805709412",
+      "timestamp": "2026-11-04T15:21:49.412Z",
+      "pluginId": "spotify",
+      "appName": "Spotify Premium User",
+      "action": "OAuth 2.0 Handshake Verified",
+      "status": "success",
+      "details": "Securely encrypted and stored tokens in Firestore collection oauth_tokens."
+    },
+    {
+      "id": "log_init_1793706061715",
+      "timestamp": "2026-11-03T11:41:01.715Z",
+      "pluginId": "system",
+      "appName": "Plugin Ecosystem",
+      "action": "Registry Initialized",
+      "status": "success",
+      "details": "Universal App Integration and Plugin Engine v3.2 ready."
+    }
+  ],
+  "customConnectors": []
+}

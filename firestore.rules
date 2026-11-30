@@ -1,0 +1,268 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'theme', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() <= 254
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('theme' in data) || (data.theme is string && data.theme.size() <= 32))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMemoryEntry(data, memoryId) {
+      return data.keys().hasAll(['id', 'content', 'timestamp', 'createdAt'])
+        && data.keys().hasOnly(['id', 'content', 'timestamp', 'createdAt'])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == memoryId
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 2000
+        && data.timestamp is number
+        && data.createdAt == request.time;
+    }
+
+    function isValidChatSession(data, chatId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'messages', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'title', 'messages', 'updatedAt'])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == chatId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() <= 200
+        && data.messages is list
+        && data.messages.size() <= 500
+        && (data.messages.size() == 0 || data.messages[0] is map)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidWorkspaceLog(data, logId) {
+      return data.keys().hasAll(['id', 'userId', 'service', 'action', 'timestamp'])
+        && data.keys().hasOnly(['id', 'userId', 'service', 'action', 'targetUrl', 'timestamp'])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == logId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data['service'] is string
+        && data['service'].size() >= 1
+        && data['service'].size() <= 64
+        && data.action is string
+        && data.action.size() >= 1
+        && data.action.size() <= 240
+        && (!('targetUrl' in data) || (data.targetUrl is string && data.targetUrl.size() <= 512))
+        && data.timestamp == request.time;
+    }
+
+    function isValidSnapshotSettings(settings) {
+      return settings is map
+        && settings.keys().hasOnly([
+          'theme',
+          'voiceOutputEnabled',
+          'voiceGender',
+          'girlfriendPersona',
+          'affectionLevel',
+          'moodMode',
+          'soundEffectsEnabled',
+          'fontSize',
+          'autoOpenSidebar',
+          'girlfriendMode'
+        ])
+        && (!('theme' in settings) || (settings.theme is string && settings.theme.size() <= 32))
+        && (!('voiceOutputEnabled' in settings) || settings.voiceOutputEnabled is bool)
+        && (!('voiceGender' in settings) || (settings.voiceGender is string && settings.voiceGender.size() <= 16))
+        && (!('girlfriendPersona' in settings) || (settings.girlfriendPersona is string && settings.girlfriendPersona.size() <= 40))
+        && (!('affectionLevel' in settings) || (settings.affectionLevel is string && settings.affectionLevel.size() <= 24))
+        && (!('moodMode' in settings) || (settings.moodMode is string && settings.moodMode.size() <= 24))
+        && (!('soundEffectsEnabled' in settings) || settings.soundEffectsEnabled is bool)
+        && (!('fontSize' in settings) || (settings.fontSize is string && settings.fontSize.size() <= 16))
+        && (!('autoOpenSidebar' in settings) || settings.autoOpenSidebar is bool)
+        && (!('girlfriendMode' in settings) || settings.girlfriendMode is bool);
+    }
+
+    function isValidSessionSnapshot(data, snapshotId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'title',
+          'version',
+          'activeView',
+          'isPublic',
+          'capturedAtMs',
+          'settings',
+          'sessions',
+          'memories',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'ownerDisplayName',
+          'title',
+          'version',
+          'activeView',
+          'activeSessionId',
+          'isPublic',
+          'capturedAtMs',
+          'settings',
+          'sessions',
+          'memories',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == snapshotId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && (!('ownerDisplayName' in data) || (data.ownerDisplayName is string && data.ownerDisplayName.size() <= 80))
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.version is string
+        && data.version.size() >= 1
+        && data.version.size() <= 24
+        && data.activeView is string
+        && data.activeView.size() >= 1
+        && data.activeView.size() <= 64
+        && (!('activeSessionId' in data) || (data.activeSessionId is string && data.activeSessionId.size() <= 128))
+        && data.isPublic is bool
+        && data.capturedAtMs is number
+        && isValidSnapshotSettings(data.settings)
+        && data.sessions is list
+        && data.sessions.size() <= 50
+        && (data.sessions.size() == 0 || data.sessions[0] is map)
+        && data.memories is list
+        && data.memories.size() <= 100
+        && (data.memories.size() == 0 || data.memories[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // 1. User Profiles - PII isolated strictly to exact owner
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId);
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'theme', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      // 1b. Per-user Permanent Memories subcollection
+      match /memories/{memoryId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(memoryId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(memoryId)
+          && request.auth.uid == userId
+          && isValidMemoryEntry(incoming(), memoryId);
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(memoryId) && request.auth.uid == userId;
+      }
+    }
+
+    // 2. Chat Sessions - strictly owned by userId
+    match /chats/{chatId} {
+      allow get: if isSignedIn() && isValidId(chatId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(chatId)
+        && isValidChatSession(incoming(), chatId);
+      allow update: if isSignedIn()
+        && isValidId(chatId)
+        && isValidChatSession(incoming(), chatId)
+        && existing().userId == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'messages', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(chatId) && existing().userId == request.auth.uid;
+    }
+
+    // 3. Workspace Logs - append-only owner audit log
+    match /workspace_logs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(logId)
+        && isValidWorkspaceLog(incoming(), logId);
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(logId) && existing().userId == request.auth.uid;
+    }
+
+    // 4. Session Snapshots - owner full control, direct share-by-ID when isPublic == true (never blanket list)
+    match /session_snapshots/{snapshotId} {
+      allow get: if isValidId(snapshotId) && (
+        existing().isPublic == true || (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(snapshotId)
+        && isValidSessionSnapshot(incoming(), snapshotId)
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(snapshotId)
+        && isValidSessionSnapshot(incoming(), snapshotId)
+        && existing().ownerId == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerDisplayName',
+          'title',
+          'version',
+          'activeView',
+          'activeSessionId',
+          'isPublic',
+          'capturedAtMs',
+          'settings',
+          'sessions',
+          'memories',
+          'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(snapshotId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

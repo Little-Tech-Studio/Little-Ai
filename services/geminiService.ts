@@ -786,33 +786,47 @@ When helping with a multi-step task or problem:
   contents.push({ role: 'user', parts: userParts });
 
   // The Gemini model sometimes answers 503 (high demand) or 429 (rate
-  // limit). Those are temporary: retry automatically with backoff
-  // instead of showing the user an error on the first failure.
+  // limit). Those are temporary: retry automatically with backoff, and
+  // if one Flash model stays busy, fall back to another one instead of
+  // showing the user an error straight away.
+  const CHAT_MODELS = ['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
   const isRetryableChatError = (err: any): boolean => {
     const text = `${err?.message || ''} ${err?.status || ''} ${err?.statusCode || ''}`;
     return /503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|rate limit/i.test(text);
   };
+  const isModelMissingError = (err: any): boolean => {
+    const text = `${err?.message || ''} ${err?.status || ''} ${err?.statusCode || ''}`;
+    return /404|NOT_FOUND|not found|no longer available/i.test(text);
+  };
 
-  let response: any;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      response = await withChatDeadline(client.models.generateContent({
-        model: 'gemini-3.7-flash',
-        contents,
-        config: {
-          systemInstruction,
-          temperature: 0.7
+  let response: any = null;
+  let lastErr: any = null;
+  for (const model of CHAT_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        response = await withChatDeadline(client.models.generateContent({
+          model,
+          contents,
+          config: {
+            systemInstruction,
+            temperature: 0.7
+          }
+        }), chatDeadline);
+        break;
+      } catch (err: any) {
+        lastErr = err;
+        if (attempt < 1 && isRetryableChatError(err)) {
+          await new Promise((res) => setTimeout(res, 2000 * (attempt + 1)));
+          continue;
         }
-      }), chatDeadline);
-      break;
-    } catch (err: any) {
-      if (attempt < 2 && isRetryableChatError(err)) {
-        await new Promise((res) => setTimeout(res, 2000 * (attempt + 1)));
-        continue;
+        break;
       }
-      throw err;
     }
+    if (response) break;
+    // A bad key or bad request must not burn through every fallback model.
+    if (lastErr && !isRetryableChatError(lastErr) && !isModelMissingError(lastErr)) break;
   }
+  if (!response) throw lastErr;
 
   return {
     text: sanitizeLittleAiStyle(response.text || "Hello! How can I help you today?"),

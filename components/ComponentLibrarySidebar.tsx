@@ -48,7 +48,7 @@ export const UI_BLOCKS: UIBlock[] = [
 <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-900/40 via-teal-900/30 to-slate-900 p-8 border border-emerald-500/20 shadow-2xl mb-6">
   <div className="relative z-10 max-w-xl space-y-3">
     <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
-      ⚡ AI Studio Production Ready
+      Little Nova Studio Production Ready
     </span>
     <h2 className="text-2xl font-black text-white tracking-tight">Build Smarter Apps In Record Time</h2>
     <p className="text-xs text-slate-300 leading-relaxed">

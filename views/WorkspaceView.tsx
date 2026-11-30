@@ -668,7 +668,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onViewChange, sett
               </div>
               <p className="text-[9px] leading-relaxed opacity-70">Your profile, chats, and workspace logs are synchronized dynamically with Google Firestore database.</p>
               <div className="text-[8px] font-mono text-zinc-500 select-all truncate mt-1">
-                db: {auth.currentUser ? 'ai-studio-b58319...' : 'offline'}
+                db: {auth.currentUser ? 'little-ai-live' : 'offline'}
               </div>
             </div>
           </div>

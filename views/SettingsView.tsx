@@ -928,7 +928,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     <div className="p-4 bg-black/40 border border-white/10 rounded-2xl space-y-3">
                       <div className="space-y-1">
                         <label className="text-xs font-bold text-gray-200 block text-left">
-                          Little AI Engine Key (AI Studio)
+                          Little AI Engine Key
                         </label>
                         <p className="text-[11px] text-gray-400 text-left leading-relaxed">
                           Agar aap <strong>Netlify</strong> ya static hosting par deploy kar rahe hain, to apni free engine key yahan save karein ya Netlify dashboard ma <code className="text-pink-400 font-mono bg-white/5 px-1 rounded">VITE_GEMINI_API_KEY</code> set karein.
@@ -1045,7 +1045,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             rel="noopener noreferrer"
                             className="text-pink-400 hover:text-pink-300 font-bold underline ml-1 cursor-pointer"
                           >
-                            Google AI Studio (Free)
+                            Get a Gemini API Key (Free)
                           </a>
                         </span>
                         <span className="text-gray-500 font-mono">Netlify SPA Safe: `_redirects` & `netlify.toml` configured</span>

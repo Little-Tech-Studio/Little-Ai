@@ -1,20 +1,19 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Little AI v3.2 — by Little Nova Studio
 
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/b58319c4-de3d-49ef-99f6-2db342b25e56
+Little AI is an all-in-one AI platform by Little Nova Studio: Chat, Vision, Real-time Voice, Image Generation, Web-grounded Search, Google Workspace integration, and live Firebase synchronization.
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
+**Prerequisites:** Node.js
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key. Never commit a real key.
 3. Run the app:
    `npm run dev`
+
+## Deploy
+
+The app needs a Node backend: the frontend calls relative `/api/*` endpoints served by the Express backend in `server.ts`. Static hosting alone shows the UI but the AI will not answer.
+
+See [DEPLOY.md](DEPLOY.md) for the Render setup: build `npm install && npm run build`, start `NODE_ENV=production node dist/server.cjs`, and set `GEMINI_API_KEY` only as a secret on the host.

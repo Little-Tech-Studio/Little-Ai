@@ -71,7 +71,7 @@ export const parseGeminiError = (error: any, endpoint: string = '/api/gemini'): 
       "Authentication Failure",
       "PERMISSION_DENIED",
       "The Gemini API returned a permission denied error (401/403).",
-      "Please check that GEMINI_API_KEY is configured in your server secrets / settings and that the Gemini API is enabled in your Google Cloud / AI Studio project.",
+      "Please check that GEMINI_API_KEY is configured in your server secrets / settings and that the Gemini API is enabled in your Google Cloud project.",
       403
     );
   } else if (

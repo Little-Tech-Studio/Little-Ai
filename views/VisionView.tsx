@@ -120,7 +120,7 @@ const VisionView: React.FC<VisionViewProps> = ({ onPlaySound, onViewChange }) =>
       setError({
         title: e.title || "AI Perception Interrupted",
         message: e.message || "The Little Ai connection flickered... I couldn't process this image.",
-        action: e.action || "Please verify your active network state or update your Google AI Studio key overrides.",
+        action: e.action || "Please verify your active network state or update your Gemini key in Settings.",
         code: e.code || "UNKNOWN_ERROR"
       });
       setResult('');

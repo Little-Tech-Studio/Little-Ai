@@ -9,7 +9,7 @@ AI will not answer, because there is no backend running.
 
 1. Rotate the old Gemini API key that was previously hardcoded in
    `server.ts`. The fixed copy no longer contains that fallback.
-   Create a new key in Google AI Studio / Google Cloud and restrict it
+   Create a new key in Google Cloud and restrict it
    if possible.
 2. Never commit a real key. Set it only as an environment secret on
    the host: `GEMINI_API_KEY`.

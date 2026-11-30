@@ -19,11 +19,30 @@ export interface LittleCoreContext {
   preferredLanguage?: string;
 }
 
-const URDU_MARKERS =
-  /kya|kaise|karo|batao|shukriya|bohat|bahut|haan|nahi|nahin|karna|kyun|mujhe|aap|tum|mera|meri|tera|teri|hoga|hogi|chahiye|bolo|banao|likho|samjhao|madad|aaj|kal|kahan|kab|kaun|kaisa|kaisa|kitna|kitni|acha|accha|theek|salam|assalam|waalaikum|zaroor|bilkul|phir|abhi|kabhi|kuch|koi|aur|bhi|hai|hain|tha|thi|the|kar|raha|rahi|rahe|gaya|gayi|gaye|liye|saath|paas|andar|bahar|upar|neeche|pehle|baad|roz|har|kaam|kaun|kis|kisko|kidhar|udhar|idhar/i;
+const URDU_WORDS = [
+  "kya", "kaise", "kaisa", "kaisi", "karo", "batao", "samjhao", "shukriya",
+  "bohat", "bahut", "haan", "nahi", "nahin", "karna", "kyun", "kyu", "mujhe",
+  "aap", "tum", "mera", "meri", "mere", "tera", "teri", "hoga", "hogi",
+  "honge", "chahiye", "bolo", "banao", "likho", "madad", "aaj", "kal",
+  "kahan", "kab", "kaun", "kitna", "kitni", "acha", "accha", "theek",
+  "salam", "assalam", "waalaikum", "zaroor", "bilkul", "phir", "abhi",
+  "kabhi", "kuch", "koi", "aur", "bhi", "hai", "hain", "tha", "thi", "kar",
+  "raha", "rahi", "rahe", "gaya", "gayi", "gaye", "liye", "saath", "paas",
+  "andar", "bahar", "upar", "neeche", "pehle", "baad", "roz", "har",
+  "kaam", "kis", "kisko", "kidhar", "udhar", "idhar", "bhai", "yaar",
+  "ap", "tu", "hum", "hota", "hoti", "hote", "hun", "hoon", "ho", "toh",
+  "sakta", "sakti", "sakte", "kiya", "kia", "hua", "hui", "hue", "naam",
+  "baat", "sawal", "jawab", "waqt", "din", "raat", "subah", "shaam",
+  "ghar", "dost", "paisa", "pasand", "mohabbat", "pyaar", "dil",
+  "zindagi", "dua", "khushi",
+];
+// Whole-word matching only: without it, English words like "this"
+// (contains "thi") or "test" were wrongly detected as Roman Urdu.
+const URDU_RE = new RegExp(`\\b(${URDU_WORDS.join("|")})\\b`, "i");
 
 function isRomanUrdu(text: string): boolean {
-  return URDU_MARKERS.test(text);
+  if (/[\u0600-\u06FF]/.test(text)) return true;
+  return URDU_RE.test(text);
 }
 
 function pick<T>(items: T[], seed: string): T {
@@ -32,15 +51,23 @@ function pick<T>(items: T[], seed: string): T {
   return items[sum % items.length];
 }
 
+const TOPIC_STOP_WORDS = new Set([
+  "please", "plz", "batao", "bataein", "batayen", "samjhao", "samjhaen",
+  "banao", "banayen", "banado", "kar", "kardo", "karna", "likho", "likhdo",
+  "plan", "planning", "mujhe", "mere", "meri", "mera", "ek", "aik", "ka",
+  "ki", "ke", "ko", "se", "par", "mein", "me", "kya", "kaisa", "kaise",
+  "karo", "tell", "make", "create", "write", "give", "show", "explain",
+  "about", "for", "my", "a", "an", "the", "how", "what",
+]);
+
 function cleanTopic(message: string): string {
+  // Split into whole words first: removing stop-words as substrings
+  // used to mangle words ("birthday" became "birthd y").
   return message
-    .replace(
-      /please|plz|batao|bataein|batayen|samjhao|samjhaen|banao|banayen|bana do|banado|kar do|kardo|karna|likho|likh do|likhdo|plan|planning|mujhe|mere liye|mere|meri|mera|ek|aik|ka|ki|ke|ko|se|par|par|mein|me|kya|kaisa|kaise|karo|tell me|make|create|write|give|show|explain|about|for me|my|a|an|the|how|what|please/gi,
-      " "
-    )
-    .replace(/[?!.,]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !TOPIC_STOP_WORDS.has(w))
+    .join(" ");
 }
 
 function formatTime(): string {
@@ -377,8 +404,14 @@ export function answerWithLittleCore(
       : `The current time in Pakistan is: ${when}.`;
   }
 
-  // Greetings.
-  if (/^(assalam|aoa|salam|hello|hi|hey|good morning|good evening|subah bakhair|adaab)\b/.test(text) || /^hi+$/.test(text)) {
+  // Greetings. Tolerant of typos ("hewllo", "halloo") and of a greeting
+  // word anywhere in a short message, so a simple hello never falls
+  // through to the "limited knowledge" reply.
+  const greetingHit =
+    /(^|[\s!.,?])(assalam|aoa|salam|hello|hallo|helo|hewllo|hlo|hi|hii+|hey+|heyy+|helloo+|good\s*morning|good\s*evening|good\s*afternoon|subah\s*bakhair|adaab)([\s!.,?]|$)/.test(
+      text
+    ) || (raw.trim().length <= 20 && /(hell|salam|aoa)/.test(text));
+  if (greetingHit) {
     return urdu ? pick(EN.greetingUrdu, seed) : pick(EN.greeting, seed);
   }
   if (/how are you|kaise ho|kaisi ho|kya haal|haal chaal|how r u/.test(text)) {
@@ -482,6 +515,12 @@ export function answerWithLittleCore(
     const lastText = lastUser?.parts?.[0]?.text || "";
     if (lastText) return explainResponse(cleanTopic(lastText) || lastText, urdu);
     return urdu ? CAPABILITIES_URDU : CAPABILITIES_EN;
+  }
+
+  // Very short unknown messages are almost always a greeting or a
+  // check-in: answer warmly instead of the "limited knowledge" reply.
+  if (raw.trim().split(/\s+/).length <= 2) {
+    return urdu ? pick(EN.greetingUrdu, seed) : pick(EN.greeting, seed);
   }
 
   return urdu ? FALLBACK_URDU : FALLBACK_EN;

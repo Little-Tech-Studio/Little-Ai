@@ -2,11 +2,11 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { User, AppView, ChatSession, MemoryEntry, SessionSnapshot } from '../types';
 import { AppSettings } from '../App';
 import { getVaultUsage, wipeVault } from '../services/storageService';
-import { testApiKey, getActiveApiKey } from '../services/geminiService';
 import { SessionSnapshotsPanel } from '../components/SessionSnapshotsPanel';
 import { voiceEngine } from '../services/voiceEngine';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { apiDebugManager } from '../services/apiClient';
+import { ensureLittleAiKey, generateLittleAiKey, saveLittleAiKey } from '../services/littleAiKeys';
 
 interface SettingsViewProps {
   user: User | null;
@@ -39,12 +39,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
   const [storageStats, setStorageStats] = useState({ used: 0, total: 107374182400 });
   const [customWallInput, setCustomWallInput] = useState(settings.customWallpaper || '');
   const [isSyncing, setIsSyncing] = useState(false);
-  const [apiKeyInput, setApiKeyInput] = useState(() => localStorage.getItem('little_ai_api_key_override') || '');
   const [showDevOverrides, setShowDevOverrides] = useState(true);
-  const [showKeyText, setShowKeyText] = useState(false);
-  const [isTestingKey, setIsTestingKey] = useState(false);
-  const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [ownKey, setOwnKey] = useState<string>(() => ensureLittleAiKey());
+  const [keyCopied, setKeyCopied] = useState(false);
   const [apiLogsCount, setApiLogsCount] = useState<number>(() => apiDebugManager.getLogs().length);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -898,7 +896,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                       <h4 className="text-xs font-black uppercase tracking-wider">Little AI Engine</h4>
                     </div>
                     <p className="text-xs text-gray-300 leading-relaxed font-medium text-left">
-                      On this link, live AI answers need a Gemini key saved below (it stays only in this browser on this device), or the Little AI backend once it is live. Without a key, chat shows a setup notice instead of a live answer.
+                      On this link, chat runs on Little AI Core: fast, offline, and with no key needed. This demo engine answers studio questions, plans, writing, small code, maths, and translation right on your device.
                     </p>
                   </div>
 
@@ -909,146 +907,66 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                   )}
 
-                  {/* Deployment & API Key Configuration */}
+                  {/* Little AI Core (Demo) - no key needed */}
                   <div className="pt-2 border-t border-white/10 space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-white">
-                        <i className="fas fa-key text-pink-400"></i>
-                        <h4 className="text-xs font-bold uppercase tracking-wider">Little AI Engine Key & Deployment Setup</h4>
+                        <i className="fas fa-bolt text-emerald-400"></i>
+                        <h4 className="text-xs font-bold uppercase tracking-wider">Little AI Core - Demo Engine</h4>
                       </div>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
-                        apiKeyInput || getActiveApiKey() 
-                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
-                          : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                      }`}>
-                        {apiKeyInput || getActiveApiKey() ? 'Connected / Active' : 'Little AI Engine Ready'}
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        Active - Offline
                       </span>
                     </div>
+                    <div className="p-4 bg-black/40 border border-white/10 rounded-2xl space-y-2">
+                      <p className="text-xs text-gray-300 leading-relaxed font-medium text-left">
+                        Chat ab Little AI Core par chalta hai: tez, offline, aur bina kisi key ke. Ye demo engine hai, studio ke sawal, plan, writing, chhota code, maths aur translation ke liye.
+                      </p>
+                      <p className="text-[11px] text-gray-400 text-left leading-relaxed">
+                        Chat now runs on Little AI Core: fast, offline, and with no key needed. This is a demo engine for studio questions, plans, writing, small code, maths, and translation.
+                      </p>
+                    </div>
+                  </div>
 
+                  {/* Your own Little AI Key */}
+                  <div className="pt-2 border-t border-white/10 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2 text-white">
+                        <i className="fas fa-key text-amber-400"></i>
+                        <h4 className="text-xs font-bold uppercase tracking-wider">Your Little AI Key</h4>
+                      </div>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        LAI • Demo
+                      </span>
+                    </div>
                     <div className="p-4 bg-black/40 border border-white/10 rounded-2xl space-y-3">
-                      <div className="space-y-1">
-                        <label className="text-xs font-bold text-gray-200 block text-left">
-                          Little AI Engine Key
-                        </label>
-                        <p className="text-[11px] text-gray-400 text-left leading-relaxed">
-                          Agar aap <strong>Netlify</strong> ya static hosting par deploy kar rahe hain, to apni free engine key yahan save karein ya Netlify dashboard ma <code className="text-pink-400 font-mono bg-white/5 px-1 rounded">VITE_GEMINI_API_KEY</code> set karein.
-                        </p>
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <div className="relative flex-1">
-                          <input 
-                            type={showKeyText ? "text" : "password"} 
-                            value={apiKeyInput}
-                            onChange={(e) => {
-                              setApiKeyInput(e.target.value);
-                              setTestResult(null);
-                            }}
-                            placeholder="AIzaSy... (Paste your Little AI Engine Key)"
-                            className="w-full bg-black/60 border border-white/10 rounded-xl pl-3 pr-10 py-2.5 text-white text-xs font-mono focus:outline-none focus:border-pink-500 transition-colors"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowKeyText(!showKeyText)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs transition-colors"
-                            title={showKeyText ? "Hide key" : "Show key"}
-                          >
-                            <i className={`fas fa-eye${showKeyText ? '-slash' : ''}`}></i>
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button 
-                            disabled={isTestingKey || !apiKeyInput.trim()}
-                            onClick={async () => {
-                              onPlaySound?.('click');
-                              setIsTestingKey(true);
-                              setTestResult(null);
-                              try {
-                                const res = await testApiKey(apiKeyInput);
-                                setTestResult(res);
-                              } catch (err: any) {
-                                setTestResult({ success: false, message: err.message || "Test failed" });
-                              } finally {
-                                setIsTestingKey(false);
-                              }
-                            }}
-                            className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-gray-200 disabled:opacity-40 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center space-x-1.5"
-                          >
-                            {isTestingKey ? (
-                              <>
-                                <i className="fas fa-circle-notch fa-spin text-pink-400 text-xs"></i>
-                                <span>Testing...</span>
-                              </>
-                            ) : (
-                              <>
-                                <i className="fas fa-vial text-xs text-pink-400"></i>
-                                <span>Test Key</span>
-                              </>
-                            )}
-                          </button>
-
-                          <button 
-                            onClick={() => {
-                              onPlaySound?.('click');
-                              const trimmed = apiKeyInput.trim();
-                              if (trimmed) {
-                                localStorage.setItem('little_ai_api_key_override', trimmed);
-                                setSaveStatus("API Key successfully saved! Netlify & static publishing ready.");
-                              } else {
-                                localStorage.removeItem('little_ai_api_key_override');
-                                setSaveStatus("Using built-in system engine.");
-                              }
-                              setTimeout(() => setSaveStatus(null), 4000);
-                            }}
-                            className="px-4 py-2.5 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-pink-600/20 cursor-pointer"
-                          >
-                            Save
-                          </button>
-
-                          {apiKeyInput && (
-                            <button
-                              onClick={() => {
-                                onPlaySound?.('outside');
-                                localStorage.removeItem('little_ai_api_key_override');
-                                setApiKeyInput('');
-                                setTestResult(null);
-                                setSaveStatus("Reset to default system engine.");
-                                setTimeout(() => setSaveStatus(null), 3000);
-                              }}
-                              className="px-3 py-2.5 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
-                            >
-                              Reset
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {testResult && (
-                        <div className={`p-3 rounded-xl text-xs font-medium text-left flex items-center space-x-2 animate-in fade-in ${
-                          testResult.success 
-                            ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300' 
-                            : 'bg-rose-500/10 border border-rose-500/30 text-rose-300'
-                        }`}>
-                          <i className={`fas fa-${testResult.success ? 'check-circle text-emerald-400' : 'exclamation-circle text-rose-400'}`}></i>
-                          <span>{testResult.message}</span>
-                        </div>
-                      )}
-
-                      <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
-                        <span className="flex items-center space-x-1.5">
-                          <i className="fas fa-info-circle text-pink-400"></i>
-                          <span>Get your 100% free key:</span>
-                          <a 
-                            href="https://aistudio.google.com/apikey" 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-pink-400 hover:text-pink-300 font-bold underline ml-1 cursor-pointer"
-                          >
-                            Get a Gemini API Key (Free)
-                          </a>
-                        </span>
-                        <span className="text-gray-500 font-mono">Netlify SPA Safe: `_redirects` & `netlify.toml` configured</span>
+                      <p className="text-xs font-mono font-bold text-white text-left break-all">{ownKey}</p>
+                      <p className="text-[11px] text-gray-400 text-left leading-relaxed">
+                        Ye tumhari apni Little AI key hai, Google ki key ki tarah. Chat ko iski zaroorat nahi, wo offline chalta hai. Ye key developers aur aane wale Little AI backend ke liye hai.
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={async () => {
+                            onPlaySound?.('click');
+                            try { await navigator.clipboard.writeText(ownKey); } catch { /* clipboard unavailable */ }
+                            setKeyCopied(true);
+                            setTimeout(() => setKeyCopied(false), 2500);
+                          }}
+                          className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-bold rounded-xl transition-all cursor-pointer"
+                        >
+                          {keyCopied ? 'Copied!' : 'Copy Key'}
+                        </button>
+                        <button
+                          onClick={() => {
+                            onPlaySound?.('click');
+                            const fresh = generateLittleAiKey();
+                            saveLittleAiKey(fresh);
+                            setOwnKey(fresh);
+                          }}
+                          className="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+                        >
+                          New Key
+                        </button>
                       </div>
                     </div>
                   </div>

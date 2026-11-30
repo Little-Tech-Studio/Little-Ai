@@ -5,6 +5,7 @@
  */
 
 import { GoogleGenAI, Type } from "@google/genai";
+import { answerWithLittleCore } from "./littleAiCore";
 import { errorMonitor } from './errorMonitoringService';
 import { AffirmationPackage } from '../types';
 import { LITTLE_AI_STYLE_DIRECTIVE, sanitizeLittleAiStyle } from '../utils/responseStyle';
@@ -568,52 +569,12 @@ export const chatWithGemini = async (
   preferredLanguage: string = 'en',
   memories: any[] = []
 ) => {
-  const chatAbort = new AbortController();
-  const chatTimer = setTimeout(() => chatAbort.abort(), CHAT_REQUEST_TIMEOUT_MS);
-  try {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: chatAbort.signal,
-      body: JSON.stringify({
-        message,
-        history,
-        thinkingMode,
-        attachedImage,
-        sweetheartMode,
-        preferredLanguage,
-        memories,
-        userApiKey: getUserOverrideKey()
-      })
-    });
-    clearTimeout(chatTimer);
-
-    const contentType = res.headers.get("content-type") || "";
-    if (res.status === 404 || !contentType.includes("application/json")) {
-      const text = await res.text().catch(() => "");
-      if (text.startsWith("<!DOCTYPE") || text.startsWith("<html") || res.status === 404) {
-        return await executeClientSideChat(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
-      }
-    }
-
-    const data = await safeJsonFetch(res, "Chat response failed");
-
-    return {
-      text: sanitizeLittleAiStyle(data.text || ""),
-      groundingUrls: data.groundingUrls || []
-    };
-  } catch (err: any) {
-    clearTimeout(chatTimer);
-    try {
-      return await executeClientSideChat(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
-    } catch (fallbackErr: any) {
-      throw parseGeminiError(fallbackErr);
-    }
-  }
+  // Demo: chat is answered locally by Little AI Core. No server proxy, no Gemini, no key.
+  return await executeClientSideChat(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
 };
 
 /**
- * Stream Chat with Gemini via SSE server proxy endpoint with token-by-token callback
+ via SSE server proxy endpoint with token-by-token callback
  */
 export const streamChatWithGemini = async (
   message: string, 
@@ -625,81 +586,10 @@ export const streamChatWithGemini = async (
   memories: any[] = [],
   onChunk?: (text: string) => void
 ): Promise<{ text: string; groundingUrls: any[] }> => {
-  const streamAbort = new AbortController();
-  const streamTimer = setTimeout(() => streamAbort.abort(), CHAT_REQUEST_TIMEOUT_MS);
-  try {
-    const res = await fetch("/api/chat/stream", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: streamAbort.signal,
-      body: JSON.stringify({
-        message,
-        history,
-        thinkingMode,
-        attachedImage,
-        sweetheartMode,
-        preferredLanguage,
-        memories,
-        userApiKey: getUserOverrideKey()
-      })
-    });
-
-    if (!res.ok || !res.body) {
-      clearTimeout(streamTimer);
-      // Fallback to regular chatWithGemini if stream endpoint unavailable
-      return await chatWithGemini(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
-    }
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let accumulatedText = "";
-    let buffer = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n\n");
-      buffer = lines.pop() || "";
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (trimmed.startsWith("data: ")) {
-          try {
-            const data = JSON.parse(trimmed.slice(6));
-            if (data.chunk) {
-              accumulatedText += data.chunk;
-              onChunk?.(sanitizeLittleAiStyle(accumulatedText));
-            }
-            if (data.fullText && !accumulatedText) {
-              accumulatedText = data.fullText;
-              onChunk?.(sanitizeLittleAiStyle(accumulatedText));
-            }
-            if (data.error) {
-              throw new Error(data.error);
-            }
-          } catch (jsonErr) {
-            // ignore non-json stream lines
-          }
-        }
-      }
-    }
-
-    clearTimeout(streamTimer);
-    if (!accumulatedText.trim()) {
-      return await chatWithGemini(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
-    }
-
-    return {
-      text: sanitizeLittleAiStyle(accumulatedText),
-      groundingUrls: []
-    };
-  } catch (err: any) {
-    clearTimeout(streamTimer);
-    console.warn("[Stream Chat] Falling back to standard chat:", err);
-    return await chatWithGemini(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
-  }
+  // Demo: the local core answers at once; deliver it as one stream chunk.
+  const result = await chatWithGemini(message, history, thinkingMode, attachedImage, sweetheartMode, preferredLanguage, memories);
+  onChunk?.(result.text);
+  return result;
 };
 
 /** No chat request may spin forever: fail visibly after the deadline. */
@@ -736,106 +626,28 @@ async function executeClientSideChat(
   preferredLanguage: string = 'en',
   memories: any[] = []
 ): Promise<{ text: string; groundingUrls: any[] }> {
-  const client = getClientGenAI();
-  const isRomanUrdu = /kya|kaise|karo|batao|shukriya|bohat|haan|nahi|karna|kyun|mujhe|aap|tum|chota|hota|bolo/i.test(message);
-
-  if (!client) {
-    const fallbackNotice = isRomanUrdu
-      ? `Assalam-o-Alaikum! Little AI bilkul tayyar hai.\n\nAap is waqt static hosting par hain. Live AI responses ke liye:\n1. Uper right mein Settings kholen.\n2. Apni Gemini API key paste karein aur Save par click karein.`
-      : `Welcome to Little AI! To enable live AI responses:\n1. Open Settings in the top right.\n2. Paste your Gemini API key and click Save.`;
-    return {
-      text: fallbackNotice,
-      groundingUrls: []
-    };
-  }
-
-  const sysLangInstruction = isRomanUrdu
-    ? "IMPORTANT LANGUAGE RULE: The user is speaking Roman Urdu. Reply naturally and fluently in Roman Urdu."
-    : "IMPORTANT LANGUAGE RULE: Respond in English by default, or match Urdu/Hindi if the user writes in Urdu or Hindi.";
-
-  let memoryContext = "";
-  if (memories && memories.length > 0) {
-    memoryContext = `\nSaved user memories:\n` + memories.map(m => `- ${m.text || m.content || JSON.stringify(m)}`).join('\n') + `\n`;
-  }
-
-  const systemInstruction = `You are Little AI, a modern, professional, and friendly AI assistant.
-${sysLangInstruction}
-${sweetheartMode ? "Respond with gentle warmth and polite care." : ""}
-${LITTLE_AI_STYLE_DIRECTIVE}
-${memoryContext}
-
-When helping with a multi-step task or problem:
-- Explain things clearly in simple paragraphs or a clean numbered list without raw Markdown headings or decorative symbols.
-- Provide practical examples or runnable code when useful.`;
-
-  const contents: any[] = history.map(h => ({
-    role: h.role === 'ai' || h.role === 'model' ? 'model' : 'user',
-    parts: h.parts.map(p => ({ text: p.text }))
-  }));
-
+  // Demo: Little AI Core answers locally and instantly. No Gemini, no key, no network.
+  void thinkingMode;
+  void sweetheartMode;
   const chatDeadline = Date.now() + CHAT_REQUEST_TIMEOUT_MS;
-
-  const userParts: any[] = [];
+  let text = await withChatDeadline(
+    Promise.resolve(answerWithLittleCore(message, history, memories, preferredLanguage)),
+    chatDeadline
+  );
   if (attachedImage) {
-    const base64Data = attachedImage.includes('base64,') ? attachedImage.split('base64,')[1] : attachedImage;
-    const mimeMatch = attachedImage.match(/^data:([^;]+);base64,/);
-    const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-    userParts.push({ inlineData: { data: base64Data, mimeType } });
+    const note = /kya|kaise|karo|batao|mujhe|mera|tum|hai|hain/i.test(message)
+      ? "\n\nNote: is demo me main tasveer dekh nahi sakti, lekin tumhara sawal samajh gayi hun."
+      : "\n\nNote: in this demo I cannot see images yet, but I understood your message.";
+    text += note;
   }
-  userParts.push({ text: message });
-  contents.push({ role: 'user', parts: userParts });
-
-  // The Gemini model sometimes answers 503 (high demand) or 429 (rate
-  // limit). Those are temporary: retry automatically with backoff, and
-  // if one Flash model stays busy, fall back to another one instead of
-  // showing the user an error straight away.
-  const CHAT_MODELS = ['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
-  const isRetryableChatError = (err: any): boolean => {
-    const text = `${err?.message || ''} ${err?.status || ''} ${err?.statusCode || ''}`;
-    return /503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|rate limit/i.test(text);
-  };
-  const isModelMissingError = (err: any): boolean => {
-    const text = `${err?.message || ''} ${err?.status || ''} ${err?.statusCode || ''}`;
-    return /404|NOT_FOUND|not found|no longer available/i.test(text);
-  };
-
-  let response: any = null;
-  let lastErr: any = null;
-  for (const model of CHAT_MODELS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        response = await withChatDeadline(client.models.generateContent({
-          model,
-          contents,
-          config: {
-            systemInstruction,
-            temperature: 0.7
-          }
-        }), chatDeadline);
-        break;
-      } catch (err: any) {
-        lastErr = err;
-        if (attempt < 1 && isRetryableChatError(err)) {
-          await new Promise((res) => setTimeout(res, 2000 * (attempt + 1)));
-          continue;
-        }
-        break;
-      }
-    }
-    if (response) break;
-    // A bad key or bad request must not burn through every fallback model.
-    if (lastErr && !isRetryableChatError(lastErr) && !isModelMissingError(lastErr)) break;
-  }
-  if (!response) throw lastErr;
-
   return {
-    text: sanitizeLittleAiStyle(response.text || "Hello! How can I help you today?"),
+    text: sanitizeLittleAiStyle(text),
     groundingUrls: []
   };
 }
 
 /**
- * Search with Google Search Grounding via server proxy
+ via server proxy
  */
 export const searchWithGemini = async (query: string) => {
   try {

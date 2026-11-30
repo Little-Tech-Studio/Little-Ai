@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import * as d3 from 'd3';
 import { AgentTask, AppView, ChatSession, DailyProductivityPoint, SentimentPoint } from '../types';
+import { ViewHeader } from '../components/ViewShell';
 import { 
   subscribeToAgentTasks, 
   subscribeToProductivityReport,
@@ -203,27 +204,7 @@ export const AgenticDashboardView: React.FC<AgenticDashboardViewProps> = ({
   return (
     <div className="min-h-full p-4 sm:p-6 lg:p-8 text-white relative custom-scrollbar pb-24">
       {/* Top Banner Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-white/10 pb-5">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
-            <i className="fas fa-robot animate-pulse"></i>
-          </div>
-          <div>
-            <div className="flex items-center space-x-2.5">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                My AI v3.2 Agentic Dashboard
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap">
-                Autonomous Core Active
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Real-time multi-agent execution, task timeline tracking & autonomous mission control
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center space-x-2.5">
+      <ViewHeader icon="fa-robot" title="My AI v3.2 Agentic Dashboard" subtitle="Real-time multi-agent execution, task timeline tracking &amp; autonomous mission control" badge="Autonomous Core Active" actions={<> <div className="flex items-center space-x-2.5">
           <button
             onClick={() => { onPlaySound?.('click'); onViewChange(AppView.SOCIAL_LINK); }}
             className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center space-x-2 transition-all cursor-pointer"
@@ -247,8 +228,7 @@ export const AgenticDashboardView: React.FC<AgenticDashboardViewProps> = ({
             <i className="fas fa-plus text-xs"></i>
             <span>New Autonomous Mission</span>
           </button>
-        </div>
-      </div>
+        </div> </>} />
 
       {/* Metric Cards Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AppView, User } from '../types';
+import { ViewHeader } from '../components/ViewShell';
 import { 
   fetchCalendarEvents, 
   createCalendarEvent, 
@@ -234,27 +235,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
   return (
     <div className="min-h-full p-4 sm:p-6 lg:p-8 text-white relative custom-scrollbar pb-24">
       {/* Top Banner Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-white/10 pb-5">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
-            <i className="fas fa-calendar-alt"></i>
-          </div>
-          <div>
-            <div className="flex items-center space-x-2.5">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                Google Calendar & Day Manager
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap">
-                Firebase & Google Workspace
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Sync Google Calendar, ask My AI to add meetings, set reminders, or reschedule your entire day
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center space-x-2.5">
+      <ViewHeader icon="fa-calendar-alt" title="Google Calendar &amp; Day Manager" subtitle="Sync Google Calendar, ask My AI to add meetings, set reminders, or reschedule your entire day" badge="Firebase &amp; Google Workspace" actions={<> <div className="flex items-center space-x-2.5">
           <button
             onClick={() => { onPlaySound?.('click'); onViewChange(AppView.AGENTIC_DASHBOARD); }}
             className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center space-x-2 transition-all cursor-pointer"
@@ -287,8 +268,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
             <i className="fas fa-plus text-xs"></i>
             <span>Add a Meeting</span>
           </button>
-        </div>
-      </div>
+        </div> </>} />
 
       {notificationMsg && (
         <div className="mb-6 px-4 py-2.5 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-medium flex items-center space-x-2 shadow-xl animate-in fade-in">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AppView, ChatSession, User, MemoryEntry, AffirmationPackage } from '../types';
+import { ViewHeader } from '../components/ViewShell';
 import { generatePersonalizedAffirmation } from '../services/geminiService';
 import { memoryVault } from '../services/memoryService';
 
@@ -254,28 +255,7 @@ export const AffirmationsView: React.FC<AffirmationsViewProps> = ({
       )}
 
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-white/10 pb-5">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border bg-[rgba(var(--accent-rgb),0.15)] border-[rgba(var(--accent-rgb),0.35)] text-[var(--accent)]">
-            <i className="fas fa-sun animate-pulse"></i>
-          </div>
-          <div>
-            <div className="flex items-center space-x-2.5">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                Daily Affirmations & Mindful Sanctuary
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap">
-                Gemini Powered
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Personalized affirmations tuned to your active conversation context, mood & inner goals
-            </p>
-          </div>
-        </div>
-
-        {/* Right Action: Streak & Navigation */}
-        <div className="flex items-center space-x-2.5">
+      <ViewHeader icon="fa-sun" title="Daily Affirmations &amp; Mindful Sanctuary" subtitle="Personalized affirmations tuned to your active conversation context, mood &amp; inner goals" badge="Gemini Powered" actions={<> <div className="flex items-center space-x-2.5">
           <div className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 flex items-center space-x-2 text-xs font-bold">
             <span className="text-amber-400">🔥</span>
             <span>{streak} Day Streak</span>
@@ -288,8 +268,7 @@ export const AffirmationsView: React.FC<AffirmationsViewProps> = ({
             <i className="fas fa-arrow-left text-xs text-pink-400"></i>
             <span>Back to Chat</span>
           </button>
-        </div>
-      </div>
+        </div> </>} />
 
       {/* Session Context Banner */}
       <div className="mb-6 p-3.5 rounded-2xl bg-gradient-to-r from-pink-950/30 via-purple-950/20 to-black/40 border border-pink-500/20 flex flex-wrap items-center justify-between gap-3 backdrop-blur-xl">

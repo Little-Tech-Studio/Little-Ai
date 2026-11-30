@@ -232,17 +232,21 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       <div className={`fixed left-16 md:left-20 top-0 bottom-0 bg-[#0a0a0c]/95 backdrop-blur-2xl border-r border-white/10 transition-all duration-300 z-[125] ${isToolsExpanded ? 'w-56 md:w-64 opacity-100' : 'w-0 opacity-0 pointer-events-none'} ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
         <div className="w-56 md:w-64 p-4 pt-16 md:pt-6 flex flex-col h-full overflow-y-auto custom-scrollbar">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-            <div className="w-9 h-9 bg-transparent flex items-center justify-center shrink-0">
-              <img src={OFFICIAL_LOGO} alt="Brand Icon" className="w-full h-full object-contain" />
-            </div>
-            <button 
+          <div className="relative flex flex-col items-center text-center pt-1 pb-4 mb-4 border-b border-white/10">
+            <button
               onClick={() => setIsToolsExpanded(false)}
-              className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+              className="absolute right-0 top-0 text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
               title="Close Drawer"
             >
               <i className="fas fa-times text-xs"></i>
             </button>
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 border border-purple-400/30 text-purple-300 flex items-center justify-center text-xl shrink-0">
+              <i className="fas fa-grip" />
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap mt-4">v3.2</span>
+            <h2 className="text-2xl font-black text-primary tracking-tighter text-center mt-3">Tools &amp; Features</h2>
+            <p className="text-xs text-secondary mt-2 max-w-[200px] mx-auto text-center font-medium">Every Little AI feature, in one place.</p>
+            <div className="w-12 h-1 bg-[rgba(var(--accent-rgb),0.4)] rounded-full mt-4" />
           </div>
           <div className="flex-1 space-y-1.5">
             {/* In-App PWA Install Action */}
@@ -257,13 +261,15 @@ const Sidebar: React.FC<SidebarProps> = ({
               <button
                 key={idx}
                 onClick={() => handleToolClick(tool.view)}
-                className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all text-left ${
-                  currentView === tool.view ? 'sidebar-active text-white shadow-md' : `${iconColorClass} hover:bg-white/10`
+                className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition-all text-left border ${
+                  currentView === tool.view ? 'sidebar-active border-transparent shadow-md' : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.08]'
                 }`}
               >
                 <div className="flex items-center space-x-2.5 min-w-0 flex-1">
-                  <i className={`fas ${tool.icon} text-xs w-4 text-center shrink-0 ${currentView === tool.view ? 'text-white' : 'text-[var(--accent)]'}`}></i>
-                  <span className="text-[10px] md:text-xs font-bold tracking-wide truncate">{tool.label}</span>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${currentView === tool.view ? 'bg-white/20 text-white' : 'bg-white/[0.06] border border-white/10 text-[var(--accent)]'}`}>
+                    <i className={`fas ${tool.icon} text-xs`}></i>
+                  </span>
+                  <span className="text-xs font-bold tracking-wide truncate">{tool.label}</span>
                 </div>
                 <span className="text-[8px] font-mono px-1.5 py-0.5 rounded-md shrink-0 ml-1.5 bg-white/5 text-white/70 border border-white/10">
                   {tool.version}
@@ -274,12 +280,12 @@ const Sidebar: React.FC<SidebarProps> = ({
 
           <div className="pt-3 border-t border-white/10 flex flex-col space-y-1 text-[9px] text-gray-400 font-mono">
             <div className="flex items-center justify-between">
-              <span>My AI Platform</span>
+              <span>Little AI Platform</span>
               <span className="px-2 py-0.5 rounded-md bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] font-bold border border-[rgba(var(--accent-rgb),0.35)]">v3.2 Active</span>
             </div>
             <div className="flex items-center justify-between text-[8px] text-[var(--accent)] font-semibold">
               <span>Engine</span>
-              <span className="px-1.5 py-0.5 rounded bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)]">My AI v3.2 Agent</span>
+              <span className="px-1.5 py-0.5 rounded bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)]">Little AI v3.2 Agent</span>
             </div>
           </div>
         </div>

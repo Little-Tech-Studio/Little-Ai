@@ -35,8 +35,9 @@ export const parseGeminiError = (error: any, endpoint: string = '/api/gemini'): 
     return error;
   }
 
-  const msg = error?.message || String(error || "");
-  const status = error?.status || (typeof error?.statusCode === 'number' ? error.statusCode : undefined);
+  const nestedErr = (error as any)?.error;
+  const msg = nestedErr?.message || error?.message || String(error || "");
+  const status = error?.status || (typeof error?.statusCode === 'number' ? error.statusCode : undefined) || (typeof nestedErr?.code === 'number' ? nestedErr.code : undefined);
 
   let parsedErr: GeminiApiError;
 
@@ -55,6 +56,20 @@ export const parseGeminiError = (error: any, endpoint: string = '/api/gemini'): 
       "The Gemini API returned a rate limit or resource exhaustion code (429).",
       "Please wait 15-30 seconds before trying your prompt again.",
       429
+    );
+  } else if (
+    msg.includes('503') ||
+    msg.includes('UNAVAILABLE') ||
+    msg.toLowerCase().includes('high demand') ||
+    msg.toLowerCase().includes('overloaded') ||
+    status === 503
+  ) {
+    parsedErr = new GeminiApiError(
+      "Model Busy",
+      "SERVER_ERROR",
+      "The Gemini model is experiencing high demand right now (503). This is temporary, and Little AI retries automatically.",
+      "Wait a few moments and send your message again.",
+      503
     );
   } else if (
     msg.includes('403') || 
@@ -732,14 +747,34 @@ When helping with a multi-step task or problem:
   userParts.push({ text: message });
   contents.push({ role: 'user', parts: userParts });
 
-  const response = await client.models.generateContent({
-    model: 'gemini-3.7-flash',
-    contents,
-    config: {
-      systemInstruction,
-      temperature: 0.7
+  // The Gemini model sometimes answers 503 (high demand) or 429 (rate
+  // limit). Those are temporary: retry automatically with backoff
+  // instead of showing the user an error on the first failure.
+  const isRetryableChatError = (err: any): boolean => {
+    const text = `${err?.message || ''} ${err?.status || ''} ${err?.statusCode || ''}`;
+    return /503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|rate limit/i.test(text);
+  };
+
+  let response: any;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      response = await client.models.generateContent({
+        model: 'gemini-3.7-flash',
+        contents,
+        config: {
+          systemInstruction,
+          temperature: 0.7
+        }
+      });
+      break;
+    } catch (err: any) {
+      if (attempt < 2 && isRetryableChatError(err)) {
+        await new Promise((res) => setTimeout(res, 2000 * (attempt + 1)));
+        continue;
+      }
+      throw err;
     }
-  });
+  }
 
   return {
     text: sanitizeLittleAiStyle(response.text || "Hello! How can I help you today?"),

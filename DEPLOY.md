@@ -51,3 +51,25 @@ Open http://localhost:3000 and test Chat. Do not share a real key.
 - Build was verified on the fixed copy: `npm install` (697 packages),
   `npm run lint` passed, `npm run build` passed. Runtime, Gemini,
   and Firebase behaviour were not tested without a valid key.
+
+## Firebase backend setup (Auth + Firestore sync)
+
+The app already connects to Firebase project `coastal-furnace-0jlsj` (named Firestore
+database `ai-studio-b58319c4-de3d-49ef-99f6-2db342b25e56`) from
+`firebase-applet-config.json`. What still needs the project owner's Google sign-in:
+
+1. Firebase Console > Authentication > Sign-in method: enable Google (and any
+   other provider the app offers).
+2. Firebase Console > Authentication > Settings > Authorized domains: add the
+   live site domain (for example `effortless-cassata-fd7ef3.netlify.app`) and
+   the Render domain once the backend is live, otherwise Google sign-in popups
+   fail on those domains.
+3. Deploy the repo's `firestore.rules` (owner-only read/write for signed-in
+   users) to the named database. With the Firebase CLI signed in:
+   `firebase deploy --only firestore --project coastal-furnace-0jlsj`
+   (`firebase.json` / `.firebaserc` in this repo point the CLI at the named
+   database and project.)
+
+Firebase covers sign-in, chat history, snapshots, and memory sync. It does NOT
+answer chat questions: live AI answers need the Gemini backend (Render service
+above) or a Gemini key saved in the app's Settings on static hosting.

@@ -895,10 +895,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                   <div className="space-y-2 p-4 bg-gradient-to-r from-emerald-950/30 via-teal-950/20 to-black/40 border border-emerald-500/20 rounded-2xl">
                     <div className="flex items-center space-x-2 text-emerald-400">
                       <i className="fas fa-shield-halved text-sm"></i>
-                      <h4 className="text-xs font-black uppercase tracking-wider">Zero-Configuration Built-in AI Engine</h4>
+                      <h4 className="text-xs font-black uppercase tracking-wider">Little AI Engine</h4>
                     </div>
                     <p className="text-xs text-gray-300 leading-relaxed font-medium text-left">
-                      Little AI connects directly to high-speed server models. All features (Chat, Vision, Photo Lab, Video Lab, Coding IDE, and Live Voice) work immediately out of the box with zero user API key requirements.
+                      On this link, live AI answers need a Gemini key saved below (it stays only in this browser on this device), or the Little AI backend once it is live. Without a key, chat shows a setup notice instead of a live answer.
                     </p>
                   </div>
 

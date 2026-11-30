@@ -17,7 +17,7 @@ export const DeployModal: React.FC<DeployModalProps> = ({
   onPlaySound,
   onOpenGitHubSync
 }) => {
-  const displayAppName = (appName || '').trim() || 'My AI App';
+  const displayAppName = (appName || '').trim() || 'Little AI App';
   const cleanAppName = displayAppName.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
 
   const [deployStep, setDeployStep] = useState<'idle' | 'deploying' | 'success'>('idle');

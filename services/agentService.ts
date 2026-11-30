@@ -1,5 +1,5 @@
 /**
- * My AI v3.2 Agent & Social Link Service
+ * Little AI v3.2 Agent & Social Link Service
  * Manages autonomous background agent missions, social account linkages (WhatsApp, Instagram),
  * automated post scheduling, and multi-channel synchronization.
  */
@@ -27,7 +27,7 @@ const DEFAULT_TASKS: AgentTask[] = [
       { id: 's3', title: 'Cleaned up deprecated Story Studio & Status modals', timestamp: '10:04 AM', status: 'completed' },
       { id: 's4', title: 'Production TypeScript linting passed with 0 errors', timestamp: '10:05 AM', status: 'completed' }
     ],
-    outputSummary: 'Full code audit successful. Application running on My AI v3.2 high-performance engine.',
+    outputSummary: 'Full code audit successful. Application running on Little AI v3.2 high-performance engine.',
     startedAt: new Date(Date.now() - 3600000).toISOString(),
     completedAt: new Date(Date.now() - 3300000).toISOString(),
     logs: [
@@ -117,7 +117,7 @@ const DEFAULT_POSTS: ScheduledSocialPost[] = [
   {
     id: 'post_01',
     platform: 'both',
-    caption: '🚀 Excited to announce My AI v3.2! Fully autonomous agent workflow with real-time WhatsApp & Instagram scheduling, smart Google Calendar day management, and 0 runtime latency. Built by Azan Tariq. ✨ #MyAI #TechInnovation #AgenticAI',
+    caption: '🚀 Excited to announce Little AI v3.2! Fully autonomous agent workflow with real-time WhatsApp & Instagram scheduling, smart Google Calendar day management, and 0 runtime latency. Built by Azan Tariq. ✨ #LittleAI #TechInnovation #AgenticAI',
     mediaType: 'image',
     mediaUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop',
     scheduledTime: new Date(Date.now() + 3600000 * 4).toISOString(),
@@ -129,7 +129,7 @@ const DEFAULT_POSTS: ScheduledSocialPost[] = [
   {
     id: 'post_02',
     platform: 'instagram',
-    caption: '✨ Morning motivation: "Small daily improvements over time lead to stunning results." Keep coding, creating, and evolving with My AI! 💡💻 #Motivation #CoderLife #MyAI',
+    caption: '✨ Morning motivation: "Small daily improvements over time lead to stunning results." Keep coding, creating, and evolving with Little AI! 💡💻 #Motivation #CoderLife #LittleAI',
     mediaType: 'text',
     scheduledTime: new Date(Date.now() + 3600000 * 24).toISOString(),
     status: 'scheduled',
@@ -139,7 +139,7 @@ const DEFAULT_POSTS: ScheduledSocialPost[] = [
   {
     id: 'post_03',
     platform: 'whatsapp',
-    caption: '📢 Reminder: Team Sync & My AI Architecture Review today at 4:00 PM via Google Meet. Link: meet.google.com/ais-deep-sync',
+    caption: '📢 Reminder: Team Sync & Little AI Architecture Review today at 4:00 PM via Google Meet. Link: meet.google.com/ais-deep-sync',
     mediaType: 'text',
     scheduledTime: new Date(Date.now() - 3600000 * 2).toISOString(),
     status: 'published',
@@ -393,7 +393,7 @@ export function triggerNewAgentMission(
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         status: 'completed'
       });
-      task.outputSummary = `Mission "${title}" executed autonomously. All constraints verified by My AI v3.2 Engine.`;
+      task.outputSummary = `Mission "${title}" executed autonomously. All constraints verified by Little AI v3.2 Engine.`;
       task.logs?.push('Task marked completed.');
       clearInterval(interval);
     }

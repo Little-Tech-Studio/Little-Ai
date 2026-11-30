@@ -80,7 +80,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
     const defaults: CalendarEvent[] = [
       {
         id: 'cal_1',
-        summary: '🤖 My AI v3.2 Autonomous Architecture Review',
+        summary: '🤖 Little AI v3.2 Autonomous Architecture Review',
         description: 'Reviewing WhatsApp, Instagram scheduling pipelines & zero-runtime latency benchmarks with Azan.',
         location: 'Google Meet',
         start: { dateTime: new Date(now.getTime() + 2 * 3600000).toISOString() },
@@ -146,7 +146,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
     setShowAddModal(false);
     setMeetingTitle('');
     setMeetingDesc('');
-    showNotification(`Meeting "${newEv.summary}" added to Google Calendar & My AI!`);
+    showNotification(`Meeting "${newEv.summary}" added to Google Calendar & Little AI!`);
 
     triggerNewAgentMission(
       `Calendar Event Added: ${newEv.summary}`,
@@ -182,7 +182,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
 
       setRescheduleProposal(proposal);
       setIsRescheduling(false);
-      showNotification('My AI v3.2 analyzed schedule and generated optimized proposal!');
+      showNotification('Little AI v3.2 analyzed schedule and generated optimized proposal!');
     }, 1200);
   };
 
@@ -196,7 +196,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
       if (match) {
         return {
           ...ev,
-          description: `${ev.description || ''}\n(Rescheduled by My AI to ${match.newTime})`
+          description: `${ev.description || ''}\n(Rescheduled by Little AI to ${match.newTime})`
         };
       }
       return ev;
@@ -235,7 +235,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
   return (
     <div className="min-h-full p-4 sm:p-6 lg:p-8 text-white relative custom-scrollbar pb-24">
       {/* Top Banner Navigation */}
-      <ViewHeader icon="fa-calendar-alt" title="Google Calendar &amp; Day Manager" subtitle="Sync Google Calendar, ask My AI to add meetings, set reminders, or reschedule your entire day" badge="Firebase &amp; Google Workspace" actions={<> <div className="flex items-center space-x-2.5">
+      <ViewHeader icon="fa-calendar-alt" title="Google Calendar &amp; Day Manager" subtitle="Sync Google Calendar, ask Little AI to add meetings, set reminders, or reschedule your entire day" badge="Firebase &amp; Google Workspace" actions={<> <div className="flex items-center space-x-2.5">
           <button
             onClick={() => { onPlaySound?.('click'); onViewChange(AppView.AGENTIC_DASHBOARD); }}
             className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center space-x-2 transition-all cursor-pointer"
@@ -324,7 +324,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
               <i className="fas fa-wand-magic-sparkles text-pink-400 text-base"></i>
               <div>
                 <h3 className="text-sm font-black text-white uppercase tracking-wider">
-                  My AI v3.2 Day Optimization Proposal
+                  Little AI v3.2 Day Optimization Proposal
                 </h3>
                 <p className="text-[11px] text-pink-300/80">
                   Resolved overlapping conflicts and inserted buffer time between meetings
@@ -494,7 +494,7 @@ export const CalendarSyncView: React.FC<CalendarSyncViewProps> = ({
                   type="text"
                   value={meetingTitle}
                   onChange={(e) => setMeetingTitle(e.target.value)}
-                  placeholder="e.g. My AI Product Strategy & Social Review"
+                  placeholder="e.g. Little AI Product Strategy & Social Review"
                   className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-sky-500"
                   required
                 />

@@ -12,7 +12,7 @@ export const PWAPrompt: React.FC = () => {
     updateServiceWorker,
   } = useRegisterSW({
     onRegistered(r) {
-      console.log('My AI v3.2 Service Worker successfully registered:', r);
+      console.log('Little AI v3.2 Service Worker successfully registered:', r);
       // Periodically check for service worker updates every 60 minutes
       if (r) {
         setInterval(() => {
@@ -21,7 +21,7 @@ export const PWAPrompt: React.FC = () => {
       }
     },
     onRegisterError(error) {
-      console.warn('My AI v3.2 Service Worker registration failed:', error);
+      console.warn('Little AI v3.2 Service Worker registration failed:', error);
     },
   });
 
@@ -104,7 +104,7 @@ export const PWAPrompt: React.FC = () => {
                 <span className="px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[9px] font-bold">v3.2</span>
               </div>
               <p className="text-xs text-gray-300 mt-1 leading-snug">
-                A new version of My AI v3.2 with updated assets and agents is ready.
+                A new version of Little AI v3.2 with updated assets and agents is ready.
               </p>
 
               <div className="mt-3 flex items-center space-x-2">
@@ -149,7 +149,7 @@ export const PWAPrompt: React.FC = () => {
             <i className="fas fa-circle-check text-xs"></i>
           </div>
           <div className="pr-2">
-            <div className="font-bold text-white">My AI v3.2 Cached</div>
+            <div className="font-bold text-white">Little AI v3.2 Cached</div>
             <div className="text-[11px] text-emerald-300">App is ready to run offline &amp; intermittent networks</div>
           </div>
           <button

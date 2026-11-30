@@ -204,7 +204,7 @@ export const AgenticDashboardView: React.FC<AgenticDashboardViewProps> = ({
   return (
     <div className="min-h-full p-4 sm:p-6 lg:p-8 text-white relative custom-scrollbar pb-24">
       {/* Top Banner Navigation */}
-      <ViewHeader icon="fa-robot" title="My AI v3.2 Agentic Dashboard" subtitle="Real-time multi-agent execution, task timeline tracking &amp; autonomous mission control" badge="Autonomous Core Active" actions={<> <div className="flex items-center space-x-2.5">
+      <ViewHeader icon="fa-robot" title="Little AI v3.2 Agentic Dashboard" subtitle="Real-time multi-agent execution, task timeline tracking &amp; autonomous mission control" badge="Autonomous Core Active" actions={<> <div className="flex items-center space-x-2.5">
           <button
             onClick={() => { onPlaySound?.('click'); onViewChange(AppView.SOCIAL_LINK); }}
             className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center space-x-2 transition-all cursor-pointer"
@@ -694,7 +694,7 @@ export const AgenticDashboardView: React.FC<AgenticDashboardViewProps> = ({
             <i className="fas fa-wand-magic-sparkles"></i>
             <span>One-Click Autonomous Agent Actions</span>
           </span>
-          <span className="text-[10px] font-mono text-gray-400">Auto-dispatched by My AI v3.2</span>
+          <span className="text-[10px] font-mono text-gray-400">Auto-dispatched by Little AI v3.2</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <button

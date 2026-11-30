@@ -874,21 +874,21 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-pink-400">
                         <i className="fas fa-code-branch text-sm"></i>
-                        <h4 className="text-xs font-black uppercase tracking-wider text-white">System Release: My AI v3.2 Flagship</h4>
+                        <h4 className="text-xs font-black uppercase tracking-wider text-white">System Release: Little AI v3.2 Flagship</h4>
                       </div>
                       <span className="px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-500/40 text-[9px] font-bold text-pink-300 uppercase">
                         Current Release: v3.2 Live
                       </span>
                     </div>
                     <p className="text-xs text-gray-300 leading-relaxed font-medium text-left">
-                      <strong>v3.2 Update Highlights:</strong> My AI v3.2 Autonomous Agent Engine, WhatsApp &amp; Instagram Hub, Google Calendar Sync &amp; Day Optimizer, Agentic Dashboard telemetry, and clean distraction-free workflow.
+                      <strong>v3.2 Update Highlights:</strong> Little AI v3.2 Autonomous Agent Engine, WhatsApp &amp; Instagram Hub, Google Calendar Sync &amp; Day Optimizer, Agentic Dashboard telemetry, and clean distraction-free workflow.
                     </p>
                     <div className="flex items-center space-x-3 text-[10px] text-gray-400 pt-1 font-mono">
                       <span>Previous Release: v3.1</span>
                       <span>•</span>
                       <span>Current Active: v3.2.0</span>
                       <span>•</span>
-                      <span className="text-emerald-400 font-bold">● My AI 3.2 Agent Engine Synchronized</span>
+                      <span className="text-emerald-400 font-bold">● Little AI 3.2 Agent Engine Synchronized</span>
                     </div>
                   </div>
 

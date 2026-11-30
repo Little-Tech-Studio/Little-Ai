@@ -94,7 +94,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
     {
       id: 'cmd_agentic_dashboard',
-      title: 'Agent Mission Control [My AI v3.2]',
+      title: 'Agent Mission Control [Little AI v3.2]',
       subtitle: 'Monitor autonomous tasks, real-time telemetry, logs, and worker status',
       icon: 'fa-robot text-purple-400',
       category: 'Modes',
@@ -106,7 +106,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
     {
       id: 'cmd_social_link',
-      title: 'WhatsApp & Instagram Hub [My AI v3.2]',
+      title: 'WhatsApp & Instagram Hub [Little AI v3.2]',
       subtitle: 'Manage linked accounts, schedule automated posts & AI media management',
       icon: 'fa-share-nodes text-pink-400',
       category: 'Views',
@@ -118,7 +118,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
     {
       id: 'cmd_calendar_sync',
-      title: 'Calendar & Day Planner [My AI v3.2]',
+      title: 'Calendar & Day Planner [Little AI v3.2]',
       subtitle: 'Google Calendar sync, schedule meetings, AI day optimizer and reminders',
       icon: 'fa-calendar-days text-blue-400',
       category: 'Views',
@@ -142,7 +142,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
     {
       id: 'cmd_coder',
-      title: 'My AI Coder Mode [v3.2 Live]',
+      title: 'Little AI Coder Mode [v3.2 Live]',
       subtitle: 'Switch to 3-panel Coder Studio, APK Builder & Micro-Bug Fixer',
       icon: 'fa-terminal text-pink-400',
       category: 'Modes',
@@ -154,8 +154,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
     {
       id: 'cmd_chat',
-      title: 'My AI Main Chat [v3.2 Live]',
-      subtitle: 'Switch to primary My AI conversational neural engine',
+      title: 'Little AI Main Chat [v3.2 Live]',
+      subtitle: 'Switch to primary Little AI conversational neural engine',
       icon: 'fa-comment-dots text-pink-400',
       category: 'Modes',
       action: () => {

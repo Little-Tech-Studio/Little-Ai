@@ -58,13 +58,13 @@ export const SocialLinkView: React.FC<SocialLinkViewProps> = ({
 
   const handleAiEnhanceCaption = () => {
     if (!caption.trim()) {
-      setCaption('✨ Check out our latest project powered by My AI v3.2! High-performance AI scheduling, media organization, and zero-latency execution. 🚀💻 #MyAI #TechInnovation #Autonomous');
+      setCaption('✨ Check out our latest project powered by Little AI v3.2! High-performance AI scheduling, media organization, and zero-latency execution. 🚀💻 #LittleAI #TechInnovation #Autonomous');
       return;
     }
     onPlaySound?.('click');
     setIsEnhancingAI(true);
     setTimeout(() => {
-      setCaption(prev => `${prev.trim()}\n\n🌟 Optimized & Scheduled via My AI v3.2 Engine. #FutureTech #MyAI #Automation`);
+      setCaption(prev => `${prev.trim()}\n\n🌟 Optimized & Scheduled via Little AI v3.2 Engine. #FutureTech #LittleAI #Automation`);
       setIsEnhancingAI(false);
       showNotification('Caption enhanced with engaging hooks and hashtags!');
     }, 800);
@@ -142,7 +142,7 @@ export const SocialLinkView: React.FC<SocialLinkViewProps> = ({
   return (
     <div className="min-h-full p-4 sm:p-6 lg:p-8 text-white relative custom-scrollbar pb-24">
       {/* Header Bar */}
-      <ViewHeader icon="fa-share-nodes" title="Social Link &amp; Auto-Post Hub" subtitle="Link WhatsApp &amp; Instagram, schedule automated posts &amp; let My AI manage content and reminders" badge="My AI v3.2 Engine" actions={<> <div className="flex items-center space-x-2">
+      <ViewHeader icon="fa-share-nodes" title="Social Link &amp; Auto-Post Hub" subtitle="Link WhatsApp &amp; Instagram, schedule automated posts &amp; let Little AI manage content and reminders" badge="Little AI v3.2 Engine" actions={<> <div className="flex items-center space-x-2">
           <button
             onClick={() => { onPlaySound?.('click'); onViewChange(AppView.AGENTIC_DASHBOARD); }}
             className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center space-x-2 transition-all cursor-pointer"
@@ -328,7 +328,7 @@ export const SocialLinkView: React.FC<SocialLinkViewProps> = ({
                 className="px-3 py-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-[10px] font-bold uppercase tracking-wider rounded-lg shadow flex items-center space-x-1.5 transition-all cursor-pointer disabled:opacity-50"
               >
                 <i className={`fas fa-wand-magic-sparkles ${isEnhancingAI ? 'animate-spin' : ''}`}></i>
-                <span>{isEnhancingAI ? 'Enhancing...' : 'Draft with My AI'}</span>
+                <span>{isEnhancingAI ? 'Enhancing...' : 'Draft with Little AI'}</span>
               </button>
             </div>
 
@@ -381,7 +381,7 @@ export const SocialLinkView: React.FC<SocialLinkViewProps> = ({
               <textarea
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                placeholder="Write your post caption, update, announcement, or ask My AI to draft it step by step..."
+                placeholder="Write your post caption, update, announcement, or ask Little AI to draft it step by step..."
                 rows={4}
                 className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-pink-500 resize-none leading-relaxed"
                 required
@@ -475,7 +475,7 @@ export const SocialLinkView: React.FC<SocialLinkViewProps> = ({
                   AI
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white">My AI Official</div>
+                  <div className="text-xs font-bold text-white">Little AI Official</div>
                   <div className="text-[9px] text-gray-400 font-mono">
                     Target: {platform === 'both' ? 'WhatsApp & Instagram' : platform.toUpperCase()}
                   </div>

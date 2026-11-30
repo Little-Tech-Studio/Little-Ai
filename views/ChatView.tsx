@@ -3400,7 +3400,7 @@ Task: Diagnose and fix this completely. Provide the 100% bug-free complete runna
             <div className="w-full flex items-center justify-between pb-1 text-white">
               <div className="flex items-center space-x-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-pink-500 animate-pulse"></span>
-                <span className="text-xs font-bold text-pink-300">✨ My AI v3.2 4K Lightbox Viewer</span>
+                <span className="text-xs font-bold text-pink-300">✨ Little AI v3.2 4K Lightbox Viewer</span>
               </div>
               <div className="flex items-center space-x-2">
                 <a

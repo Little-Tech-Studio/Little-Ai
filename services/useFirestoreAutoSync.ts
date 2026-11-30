@@ -34,7 +34,7 @@ export function useFirestoreAutoSync(
       try {
         const payload = {
           projectId: firebaseConfigData.projectId,
-          appName: config.appName || 'My AI App',
+          appName: config.appName || 'Little AI App',
           packageName: config.packageName || 'com.example.app',
           platform: config.platform || 'android',
           prompt: builderState.prompt,

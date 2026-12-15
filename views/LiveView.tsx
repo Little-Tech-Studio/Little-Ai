@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { MemoryEntry, AppView } from '../types';
 import { CuteFlower3DIcon } from '../components/CuteFlower3DIcon';
 import { voiceEngine } from '../services/voiceEngine';
+import { answerWithLittleCore } from '../services/littleAiCore';
 import { sanitizeLittleAiStyle } from '../utils/responseStyle';
 
 interface LiveViewProps {
@@ -296,27 +297,35 @@ const LiveView: React.FC<LiveViewProps> = ({
 Respond in the exact same language the user spoke (English, Roman Urdu, Urdu, Hindi, etc.).
 Keep voice replies natural, concise (1 to 2 conversational sentences), and free of markdown formatting or raw symbols.`;
 
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: `${systemInstructionDirective}\n\nUser spoke: "${text}"`,
-          history: currentHistory,
-          thinkingMode: 'fast',
-          sweetheartMode: true,
-          girlfriendMode: true,
-          girlfriendPersona: activePersona
-        }),
-      });
+      // Static hosting has no /api/chat backend, so a failed request falls
+      // back to the offline Little AI Core instead of failing silently.
+      let answer = "";
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            message: `${systemInstructionDirective}\n\nUser spoke: "${text}"`,
+            history: currentHistory,
+            thinkingMode: 'fast',
+            sweetheartMode: true,
+            girlfriendMode: true,
+            girlfriendPersona: activePersona
+          }),
+        });
 
-      if (!response.ok) {
-        throw new Error("AI request failed");
+        if (!response.ok) {
+          throw new Error("AI request failed");
+        }
+
+        const data = await response.json();
+        answer = sanitizeLittleAiStyle(data.text || "");
+      } catch {
+        addLog("Live backend unavailable — answering with the offline Little AI Core.", 'error');
+        answer = sanitizeLittleAiStyle(answerWithLittleCore(text, currentHistory, [], 'en'));
       }
-
-      const data = await response.json();
-      const answer = sanitizeLittleAiStyle(data.text || "");
 
       if (!answer) {
         throw new Error("AI returned no response");

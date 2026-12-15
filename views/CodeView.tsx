@@ -667,10 +667,10 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
             <div className="lg:col-span-4 flex flex-col space-y-5">
               
               {/* VS CODE WORKSPACE CONTAINER */}
-              <div className="bg-[#09090b]/90 border border-white/10 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col h-[580px]">
+              <div className="bg-white/[0.04] backdrop-blur-2xl border border-white/10 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col h-[580px]">
                 
                 {/* Visual Top TitleBar */}
-                <div className="bg-[#121215] px-6 py-4 border-b border-white/15 flex items-center justify-between">
+                <div className="bg-white/[0.03] backdrop-blur-xl px-6 py-4 border-b border-white/15 flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
                     <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></span>
@@ -687,7 +687,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                 <div className="flex-1 flex min-h-0">
                   
                   {/* Left Icon Activity bar */}
-                  <div className="w-14 bg-[#0a0a0c] border-r border-white/5 flex flex-col items-center py-4 space-y-6 text-slate-500">
+                  <div className="w-14 bg-black/20 backdrop-blur-xl border-r border-white/5 flex flex-col items-center py-4 space-y-6 text-slate-500">
                     <button 
                       onClick={() => { onPlaySound?.('click'); setActiveSidebarTab('explorer'); }} 
                       className={`p-2.5 rounded-xl transition-all ${activeSidebarTab === 'explorer' ? 'bg-white/5 border border-white/10 text-blue-500' : 'hover:text-white'}`}
@@ -713,7 +713,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                   </div>
 
                   {/* Right side content layout depends on Tab selection */}
-                  <div className="flex-1 bg-[#101014] p-5 overflow-y-auto custom-scrollbar">
+                  <div className="flex-1 bg-transparent p-5 overflow-y-auto custom-scrollbar">
                     
                     {/* EXPLORER VIEW */}
                     {activeSidebarTab === 'explorer' && (
@@ -737,7 +737,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                               <button
                                 key={fileName}
                                 onClick={() => { onPlaySound?.('click'); setActiveFile(fileName); }}
-                                className={`w-full text-left px-4 py-3 rounded-xl border transition-all text-xs flex items-center justify-between ${isSelected ? 'bg-blue-600/10 border-blue-500/25 text-white font-bold' : 'bg-[#15151a] border-white/5 hover:border-white/15 text-slate-400'}`}
+                                className={`w-full text-left px-4 py-3 rounded-xl border transition-all text-xs flex items-center justify-between ${isSelected ? 'bg-blue-600/10 border-blue-500/25 text-white font-bold' : 'bg-white/[0.04] border-white/5 hover:border-white/15 text-slate-400'}`}
                               >
                                 <div className="flex items-center space-x-3">
                                   <i className={`fab ${isHtml ? 'fa-html5' : isJs ? 'fa-js' : 'fa-css3-alt'} ${iconColor} text-sm`}></i>
@@ -763,7 +763,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                         </div>
 
                         {/* Logs section */}
-                        <div className="flex-1 overflow-y-auto space-y-3 bg-[#08080a] border border-white/5 rounded-2xl p-3 max-h-[300px] custom-scrollbar text-[11px] leading-relaxed">
+                        <div className="flex-1 overflow-y-auto space-y-3 bg-black/20 backdrop-blur-xl border border-white/5 rounded-2xl p-3 max-h-[300px] custom-scrollbar text-[11px] leading-relaxed">
                           {copilotLogs.map((log, index) => (
                             <div key={index} className={`p-2.5 rounded-xl ${log.sender === 'user' ? 'bg-blue-600/10 border border-blue-500/20 text-blue-200 text-left' : 'bg-pink-600/10 border border-pink-500/20 text-pink-200 text-left'}`}>
                               <span className="font-extrabold block text-[9px] uppercase tracking-wider mb-0.5">{log.sender === 'user' ? 'User' : 'VCode AI'}</span>
@@ -790,7 +790,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                               }
                             }}
                             placeholder="e.g., background transparent kardo and header ka button rose kardo"
-                            className="w-full bg-[#16161c] border border-white/5 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500/60 font-mono h-16 resize-none"
+                            className="w-full bg-white/[0.04] border border-white/5 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500/60 font-mono h-16 resize-none"
                           />
                           <button
                             onClick={handleAskCopilot}
@@ -815,7 +815,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                         <div className="space-y-3 pt-2">
                           <div 
                             onClick={() => handleSelectTemplate('dashboard')}
-                            className="p-4 bg-[#141419] border border-white/5 rounded-2xl cursor-pointer hover:border-yellow-500/30 hover:bg-[#1a1a24] transition-all group"
+                            className="p-4 bg-white/[0.04] border border-white/5 rounded-2xl cursor-pointer hover:border-yellow-500/30 hover:bg-white/[0.08] transition-all group"
                           >
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold text-white group-hover:text-yellow-400 transition-colors">Little Ai Hub Dashboard</span>
@@ -826,7 +826,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
 
                           <div 
                             onClick={() => handleSelectTemplate('todo')}
-                            className="p-4 bg-[#141419] border border-white/5 rounded-2xl cursor-pointer hover:border-purple-500/30 hover:bg-[#1f1a29] transition-all group"
+                            className="p-4 bg-white/[0.04] border border-white/5 rounded-2xl cursor-pointer hover:border-purple-500/30 hover:bg-white/[0.08] transition-all group"
                           >
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold text-white group-hover:text-purple-400 transition-colors">TaskFlow Sandbox</span>
@@ -842,7 +842,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                 </div>
 
                 {/* Simulated build console footer info */}
-                <div className="bg-[#0b0b0c] p-3 px-5 border-t border-white/5 flex items-center justify-between text-[8px] text-slate-500 uppercase tracking-widest font-mono">
+                <div className="bg-black/20 p-3 px-5 border-t border-white/5 flex items-center justify-between text-[8px] text-slate-500 uppercase tracking-widest font-mono">
                   <span>Server: online</span>
                   <span className="text-emerald-500 animate-pulse">port 8080</span>
                 </div>
@@ -892,10 +892,10 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
               <div className="bg-[#0c0c0e]/80 border border-white/10 rounded-[3rem] shadow-2xl flex flex-col min-h-[640px] overflow-hidden">
                 
                 {/* Visual Tab bar with list of open targets */}
-                <div className="bg-[#121216] border-b border-white/15 px-6 py-2.5 flex items-center justify-between">
+                <div className="bg-white/[0.03] border-b border-white/15 px-6 py-2.5 flex items-center justify-between">
                   <div className="flex items-center space-x-1 overflow-x-auto no-scrollbar">
                     {/* Active File visual tab indicator */}
-                    <div className="flex items-center space-x-2 bg-[#17171d]/90 px-5 py-2 rounded-xl text-xs font-bold text-white border border-white/15">
+                    <div className="flex items-center space-x-2 bg-white/10 px-5 py-2 rounded-xl text-xs font-bold text-white border border-white/15">
                       <i className={`fab ${activeFile.endsWith('html') ? 'fa-html5 text-orange-500' : activeFile.endsWith('js') ? 'fa-js text-yellow-400' : 'fa-css3-alt text-cyan-400'} text-xs`}></i>
                       <span>{activeFile}</span>
                       <span className="w-1.5 h-1.5 rounded-full bg-blue-500 ml-2 animate-pulse"></span>
@@ -931,7 +931,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                 <div className="flex-1 flex flex-col md:flex-row min-h-0">
                   
                   {/* LEFT: TEXTAREA WITH LIVE RUNNING COUNTER AND MONOSPACE DESIGN */}
-                  <div className="flex-1 border-r border-white/5 flex flex-col bg-[#0b0b0d] h-[350px] md:h-auto min-h-0 relative">
+                  <div className="flex-1 border-r border-white/5 flex flex-col bg-black/20 h-[350px] md:h-auto min-h-0 relative">
                     
                     {/* Simulated Gutter numbers column */}
                     <div className="absolute top-5 left-4 w-6 select-none font-mono text-[10px] text-slate-700 leading-[1.6rem] text-right pointer-events-none">
@@ -950,14 +950,14 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                     />
                     
                     {/* Helper hint */}
-                    <div className="bg-[#121217] py-2 px-5 text-[9px] font-mono text-slate-600 border-t border-white/5 flex justify-between">
+                    <div className="bg-white/[0.03] py-2 px-5 text-[9px] font-mono text-slate-600 border-t border-white/5 flex justify-between">
                       <span>LF  •  UTF-8  •  Space Size: 2</span>
                       <span>Line: {files[activeFile]?.split('\n').length || 1}</span>
                     </div>
                   </div>
 
                   {/* RIGHT: PORTABLE SMARTPHONE MOBILE SIMULATOR */}
-                  <div className="w-full md:w-[350px] bg-[#0c0c0f] shrink-0 p-5 flex flex-col items-center justify-center border-t md:border-t-0 border-white/5 relative">
+                  <div className="w-full md:w-[350px] bg-black/20 shrink-0 p-5 flex flex-col items-center justify-center border-t md:border-t-0 border-white/5 relative">
                     <p className="absolute top-3 left-6 text-[8px] uppercase tracking-widest font-black text-slate-500 font-mono flex items-center">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-ping"></span>
                       <span>Preview Emulator</span>
@@ -1001,7 +1001,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
                     placeholder="e.g., Build a beautiful weather app dashboard with glassmorphism..."
-                    className="w-full bg-[#151515] border border-white/5 rounded-2xl p-6 text-white text-sm focus:outline-none focus:border-blue-500/50 h-44 resize-none font-mono animate-pulse-slow"
+                    className="w-full bg-white/[0.04] border border-white/5 rounded-2xl p-6 text-white text-sm focus:outline-none focus:border-blue-500/50 h-44 resize-none font-mono animate-pulse-slow"
                   />
                 </div>
 
@@ -1011,7 +1011,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                     {LANGUAGES.slice(1, 5).map(lang => (
                       <button key={lang} onClick={() => { onPlaySound?.('click'); setSelectedLang(lang); }} className={`py-3 rounded-xl text-[9px] font-black border transition-all uppercase tracking-widest ${selectedLang === lang ? 'bg-blue-600 text-white border-blue-500' : 'bg-transparent text-gray-600 border-white/5 hover:border-white/20'}`}>{lang}</button>
                     ))}
-                    <select value={selectedLang} onChange={(e) => { onPlaySound?.('click'); setSelectedLang(e.target.value); }} className="col-span-2 bg-[#151515] border border-white/5 rounded-xl p-3 text-[10px] font-black text-gray-500 focus:outline-none uppercase tracking-widest">
+                    <select value={selectedLang} onChange={(e) => { onPlaySound?.('click'); setSelectedLang(e.target.value); }} className="col-span-2 bg-white/[0.04] border border-white/5 rounded-xl p-3 text-[10px] font-black text-gray-500 focus:outline-none uppercase tracking-widest">
                       {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
                     </select>
                   </div>
@@ -1078,7 +1078,7 @@ const CodeView: React.FC<CodeViewProps> = ({ onViewChange, onPlaySound, settings
                             sandbox="allow-scripts"
                           />
                         ) : (
-                          <div className="p-12 bg-[#0d0d0d] h-full flex flex-col">
+                          <div className="p-12 bg-black/20 h-full flex flex-col">
                              <div className="flex items-center space-x-3 mb-6 text-green-500">
                                 <i className="fas fa-terminal"></i>
                                 <span className="text-[10px] font-black uppercase tracking-widest">Little Ai Console Simulation</span>

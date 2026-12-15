@@ -22,7 +22,7 @@ export const VIEW_BADGE_CLASS =
   'px-2.5 py-0.5 rounded-full bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent)] border border-[rgba(var(--accent-rgb),0.35)] text-[10px] font-mono font-bold whitespace-nowrap';
 
 export const VIEW_SHELL_CLASS =
-  'min-h-full px-4 pt-6 pb-10 text-white relative custom-scrollbar';
+  'min-h-full px-4 pt-6 pb-10 text-white relative custom-scrollbar glass-view-in';
 
 export const VIEW_CONTENT_CLASS = 'max-w-4xl mx-auto w-full space-y-6';
 
@@ -72,7 +72,7 @@ export const ViewShell: React.FC<ViewShellProps> = ({ icon, title, subtitle, bad
 
 /** One card style for option pages: the home preset-card surface. */
 export const ViewCard: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`rounded-2xl bg-white/[0.04] border border-white/10 shadow-lg backdrop-blur-xl p-4 sm:p-5 ${className}`}>{children}</div>
+  <div className={`rounded-2xl bg-white/[0.04] border border-white/10 shadow-lg backdrop-blur-xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.06] ${className}`}>{children}</div>
 );
 
 /** One section heading style inside option pages. */

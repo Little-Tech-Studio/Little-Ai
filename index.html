@@ -516,6 +516,12 @@
         .bg-\[\#0d0d0d\],
         .bg-\[\#0d1117\],
         .bg-\[\#111827\],
+        .bg-\[\#111827\]\/50,
+        .bg-\[\#111827\]\/70,
+        .bg-\[\#111827\]\/80,
+        .bg-\[\#111827\]\/90,
+        .bg-\[\#111827\]\/95,
+        .bg-\[\#0b0f19\],
         .bg-\[\#161b22\],
         .bg-\[\#0a0a0f\],
         .bg-\[\#0f172a\],
@@ -564,6 +570,38 @@
             background-color: rgba(6, 9, 16, 0.5) !important;
             backdrop-filter: blur(24px) !important;
             -webkit-backdrop-filter: blur(24px) !important;
+        }
+
+        /* Flutter-style glass motion: gentle view entrance + drifting aurora.
+           The aurora sits behind the app root (z-index 0, root is 10) so
+           every option shows the same moving glass background. */
+        @keyframes glassViewIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.995); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .glass-view-in {
+            animation: glassViewIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes glassAuroraDrift {
+            0% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.45; }
+            50% { transform: translate3d(4%, 3%, 0) scale(1.08); opacity: 0.65; }
+            100% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.45; }
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: -10%;
+            background:
+                radial-gradient(circle at 18% 22%, rgba(236, 72, 153, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 82% 78%, rgba(59, 130, 246, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 68% 18%, rgba(168, 85, 247, 0.10) 0%, transparent 38%);
+            filter: blur(40px);
+            pointer-events: none;
+            z-index: 0;
+            animation: glassAuroraDrift 18s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .glass-view-in, body::after { animation: none !important; }
         }
 
         /* Floating Navbars & Action Bars */

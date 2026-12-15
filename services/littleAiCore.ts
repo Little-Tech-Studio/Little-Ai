@@ -99,6 +99,86 @@ function safeMath(expression: string): number | null {
   }
 }
 
+// --- Smart calculator: percentages and unit conversions (offline) ---
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/** "20% of 500", "500 ka 20%", "500 ka 20 percent kitna hai" */
+function percentAnswer(text: string, urdu: boolean): string | null {
+  const ofMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:%|percent|feesad)\s+(?:of|ka|ki)\s+(\d+(?:\.\d+)?)/);
+  const kaMatch = text.match(/(\d+(?:\.\d+)?)\s+(?:ka|ki|of)\s+(\d+(?:\.\d+)?)\s*(?:%|percent|feesad)/);
+  let pct: number, base: number;
+  if (ofMatch) {
+    pct = parseFloat(ofMatch[1]);
+    base = parseFloat(ofMatch[2]);
+  } else if (kaMatch) {
+    base = parseFloat(kaMatch[1]);
+    pct = parseFloat(kaMatch[2]);
+  } else {
+    return null;
+  }
+  const value = round2((base * pct) / 100);
+  return urdu
+    ? `${base} ka ${pct}% = ${value}\n\nHisaab: ${base} x ${pct} / 100 = ${value}`
+    : `${pct}% of ${base} = ${value}\n\nCalculation: ${base} x ${pct} / 100 = ${value}`;
+}
+
+const CONVERSIONS: { from: RegExp; to: RegExp; factor: number; fromName: string; toName: string }[] = [
+  { from: /\b(km|kilometres?|kilometers?)\b/, to: /\b(miles?|meel)\b/, factor: 0.621371, fromName: "km", toName: "miles" },
+  { from: /\b(miles?|meel)\b/, to: /\b(km|kilometres?|kilometers?)\b/, factor: 1.60934, fromName: "miles", toName: "km" },
+  { from: /\b(kg|kilos?|kilograms?)\b/, to: /\b(pounds?|lbs?)\b/, factor: 2.20462, fromName: "kg", toName: "pounds" },
+  { from: /\b(pounds?|lbs?)\b/, to: /\b(kg|kilos?|kilograms?)\b/, factor: 0.453592, fromName: "pounds", toName: "kg" },
+  { from: /\b(feet|foot|ft)\b/, to: /\b(cm|centimetres?|centimeters?)\b/, factor: 30.48, fromName: "feet", toName: "cm" },
+  { from: /\b(cm|centimetres?|centimeters?)\b/, to: /\b(feet|foot|ft)\b/, factor: 0.0328084, fromName: "cm", toName: "feet" },
+  { from: /\b(inches|inch)\b/, to: /\b(cm|centimetres?|centimeters?)\b/, factor: 2.54, fromName: "inches", toName: "cm" },
+  { from: /\b(cm|centimetres?|centimeters?)\b/, to: /\b(inches|inch)\b/, factor: 0.393701, fromName: "cm", toName: "inches" },
+  { from: /\b(litres?|liters?)\b/, to: /\b(gallons?)\b/, factor: 0.264172, fromName: "litres", toName: "gallons" },
+  { from: /\b(gallons?)\b/, to: /\b(litres?|liters?)\b/, factor: 3.78541, fromName: "gallons", toName: "litres" },
+  { from: /\b(metres?|meters?)\b/, to: /\b(feet|foot|ft)\b/, factor: 3.28084, fromName: "metres", toName: "feet" },
+  { from: /\b(feet|foot|ft)\b/, to: /\b(metres?|meters?)\b/, factor: 0.3048, fromName: "feet", toName: "metres" },
+  { from: /\b(hours?|ghant[ae])\b/, to: /\b(minutes?|minut)\b/, factor: 60, fromName: "hours", toName: "minutes" },
+  { from: /\b(minutes?|minut)\b/, to: /\b(hours?|ghant[ae])\b/, factor: 1 / 60, fromName: "minutes", toName: "hours" },
+  { from: /\b(days?|din)\b/, to: /\b(hours?|ghant[ae])\b/, factor: 24, fromName: "days", toName: "hours" },
+];
+
+/** "10 km to miles", "5 kg pounds me kitna", "100 fahrenheit to celsius" */
+function conversionAnswer(text: string, urdu: boolean): string | null {
+  const numMatch = text.match(/(-?\d+(?:\.\d+)?)/);
+  if (!numMatch) return null;
+  const value = parseFloat(numMatch[1]);
+  const wantsConvert = /(to|mein|me|convert|kitna|kitne|barabar|equals?|=)/.test(text);
+
+  // Temperature needs formulas, not a plain factor. Whichever unit is
+  // named first is the source, so both directions stay distinct.
+  const fIdx = text.search(/(fahrenheit|°f)/);
+  const cIdx = text.search(/(celsius|centigrade|°c)/);
+  if (fIdx !== -1 && cIdx !== -1 && fIdx < cIdx) {
+    const c = round2(((value - 32) * 5) / 9);
+    return `${value}°F = ${c}°C`;
+  }
+  if (fIdx !== -1 && cIdx !== -1 && cIdx < fIdx) {
+    const f = round2((value * 9) / 5 + 32);
+    return `${value}°C = ${f}°F`;
+  }
+
+  if (!wantsConvert) return null;
+  for (const c of CONVERSIONS) {
+    const fromIdx = text.search(c.from);
+    const toIdx = text.search(c.to);
+    // The source unit must come before the target unit in the message,
+    // so "10 km to miles" and "10 miles to km" stay distinct.
+    if (fromIdx !== -1 && toIdx !== -1 && fromIdx < toIdx) {
+      const result = round2(value * c.factor);
+      return urdu
+        ? `${value} ${c.fromName} = ${result} ${c.toName}`
+        : `${value} ${c.fromName} = ${result} ${c.toName}`;
+    }
+  }
+  return null;
+}
+
 const EN = {
   greeting: [
     "Hello! I am Little AI, built by Little Nova Studio. I work fast and offline, no key needed. What should I do for you today?",
@@ -124,7 +204,7 @@ const CAPABILITIES_EN = `Here is everything I can do, all in one place:
 2. Agent plans — tell me a goal and I will break it into steps with a checklist.
 3. Writing — letters, captions, bios, emails, stories, and outlines.
 4. Code — small ready-to-use HTML, Python, and JavaScript snippets.
-5. Maths — quick calculations, right here in chat.
+5. Maths and smart calculator — quick calculations, percentages ("20% of 500"), and unit conversions ("10 km to miles", "100 fahrenheit to celsius"), right here in chat.
 6. Translate — common English and Roman Urdu phrases, both ways.
 7. Tools in the sidebar — Drawing, Flowchart, Mind Map, File Analysis, Calendar, Vault, Affirmations, Video to Lyrics, App Analyst, Search, and the Autonomous Orchestrator.
 
@@ -136,7 +216,7 @@ const CAPABILITIES_URDU = `Ye sab kaam main kar sakti hun, sab ek jagah:
 2. Agent plan — koi goal batao, main use steps aur checklist me tod dungi.
 3. Writing — letter, caption, bio, email, kahani aur outline.
 4. Code — chhote ready-to-use HTML, Python aur JavaScript code.
-5. Maths — foran hisaab, yahin chat me.
+5. Maths aur smart calculator — foran hisaab, percentage ("500 ka 20% kitna hai") aur unit conversion ("10 km miles me kitna", "100 fahrenheit celsius me"), yahin chat me.
 6. Translate — aam English aur Roman Urdu jumle, dono taraf.
 7. Sidebar tools — Drawing, Flowchart, Mind Map, File Analysis, Calendar, Vault, Affirmations, Video to Lyrics, App Analyst, Search aur Autonomous Orchestrator.
 
@@ -386,6 +466,13 @@ export function answerWithLittleCore(
   const urdu = preferredLanguage === "ur" || isRomanUrdu(raw);
   const seed = raw + String(history.length);
   const topic = cleanTopic(raw);
+
+  // Smart calculator: percentages and unit conversions come first,
+  // because the plain maths parser below would mangle "%" and units.
+  const percent = percentAnswer(text, urdu);
+  if (percent) return percent;
+  const conversion = conversionAnswer(text, urdu);
+  if (conversion) return conversion;
 
   // Maths: a message that is mostly an arithmetic expression.
   const mathMatch = raw.match(/(-?\d[\d\s+\-*/().%]*\d|-?\d+)\s*[+\-*/%]\s*(-?\d[\d\s+\-*/().%]*)/);

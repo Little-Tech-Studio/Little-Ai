@@ -140,7 +140,7 @@ const SearchView: React.FC<SearchViewProps> = ({ onViewChange, onPlaySound }) =>
       setError({
         title: e.title || "Search Handshake Failed",
         message: e.message || "Failed to successfully query backend layers.",
-        action: e.action || "Please verify your active network state or update your Gemini key in Settings.",
+        action: e.action || "Little AI is running its offline demo core on this static site — no key is needed. Check your connection and try a simpler question.",
         code: e.code || "UNKNOWN_ERROR"
       });
       setAnswer("");

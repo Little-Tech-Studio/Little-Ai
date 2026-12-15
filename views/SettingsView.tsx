@@ -6,7 +6,7 @@ import { SessionSnapshotsPanel } from '../components/SessionSnapshotsPanel';
 import { voiceEngine } from '../services/voiceEngine';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { apiDebugManager } from '../services/apiClient';
-import { ensureLittleAiKey, generateLittleAiKey, saveLittleAiKey } from '../services/littleAiKeys';
+import { ensureLittleAiKey, generateStudioKey, isValidStudioKey, saveStudioKey } from '../services/littleAiKeys';
 
 interface SettingsViewProps {
   user: User | null;
@@ -43,6 +43,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [ownKey, setOwnKey] = useState<string>(() => ensureLittleAiKey());
   const [keyCopied, setKeyCopied] = useState(false);
+  const [keyInput, setKeyInput] = useState('');
+  const [keyError, setKeyError] = useState('');
   const [apiLogsCount, setApiLogsCount] = useState<number>(() => apiDebugManager.getLogs().length);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -928,21 +930,21 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Your own Little AI Key */}
+                  {/* Your Studio Key — one key for Little AI and Little Script */}
                   <div className="pt-2 border-t border-white/10 space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-white">
                         <i className="fas fa-key text-amber-400"></i>
-                        <h4 className="text-xs font-bold uppercase tracking-wider">Your Little AI Key</h4>
+                        <h4 className="text-xs font-bold uppercase tracking-wider">Your Studio Key</h4>
                       </div>
                       <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        LAI • Demo
+                        LS • LAI • Demo
                       </span>
                     </div>
                     <div className="p-4 bg-black/40 border border-white/10 rounded-2xl space-y-3">
                       <p className="text-xs font-mono font-bold text-white text-left break-all">{ownKey}</p>
                       <p className="text-[11px] text-gray-400 text-left leading-relaxed">
-                        Ye tumhari apni Little AI key hai, Google ki key ki tarah. Chat ko iski zaroorat nahi, wo offline chalta hai. Ye key developers aur aane wale Little AI backend ke liye hai.
+                        One key for Little AI and Little Script. A key made with makekey() in Little Script works here too, and this key works in Little Script. Chat needs no key — it runs offline. This demo key is stored only on this device.
                       </p>
                       <div className="flex items-center gap-2">
                         <button
@@ -959,15 +961,44 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                         <button
                           onClick={() => {
                             onPlaySound?.('click');
-                            const fresh = generateLittleAiKey();
-                            saveLittleAiKey(fresh);
+                            const fresh = generateStudioKey();
+                            saveStudioKey(fresh);
                             setOwnKey(fresh);
+                            setKeyError('');
                           }}
                           className="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
                         >
                           New Key
                         </button>
                       </div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          value={keyInput}
+                          onChange={(e) => { setKeyInput(e.target.value); setKeyError(''); }}
+                          placeholder="Paste an LS- or LAI- key"
+                          spellCheck={false}
+                          className="flex-1 min-w-0 px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-xs font-mono text-white placeholder:text-gray-500 outline-none focus:border-amber-400/50"
+                        />
+                        <button
+                          onClick={() => {
+                            onPlaySound?.('click');
+                            if (isValidStudioKey(keyInput)) {
+                              saveStudioKey(keyInput);
+                              setOwnKey(keyInput.trim().toUpperCase());
+                              setKeyInput('');
+                              setKeyError('');
+                            } else {
+                              setKeyError('That key does not look like a studio key. It must look like LS-XXXX-XXXX-XXXX or LAI-XXXX-XXXX-XXXX.');
+                            }
+                          }}
+                          className="px-4 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap"
+                        >
+                          Use This Key
+                        </button>
+                      </div>
+                      {keyError && (
+                        <p className="text-[11px] text-amber-300 text-left leading-relaxed">{keyError}</p>
+                      )}
                     </div>
                   </div>
 

@@ -4,7 +4,6 @@ import fs from "fs";
 import dns from "dns/promises";
 import net from "net";
 import { exec } from "child_process";
-import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type, GenerateContentResponse, ThinkingLevel } from "@google/genai";
 import { SOVEREIGN_TOOL_DECLARATIONS, buildSovereignSystemInstruction } from "./server/sovereignTools";
 import { LITTLE_AI_STYLE_DIRECTIVE, sanitizeLittleAiStyle } from "./utils/responseStyle";
@@ -5445,6 +5444,8 @@ app.use("/api", (req, res) => {
 // Vite Middleware for Development Mode & Static serving for Production
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
+    // Loaded lazily so serverless deployments (Vercel) never bundle Vite.
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { 
         middlewareMode: true,
@@ -5485,4 +5486,11 @@ async function startServer() {
   });
 }
 
-startServer();
+// Exported for serverless hosting (Vercel: see api/index.ts). On Vercel the
+// platform invokes this app per request, so no port is opened there; the
+// static frontend is served by Vercel from dist/ instead of Express.
+export default app;
+
+if (!process.env.VERCEL) {
+  startServer();
+}

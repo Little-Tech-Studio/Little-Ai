@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import JSZip from 'jszip';
 import { AppView, User } from '../types';
 import { AppSettings } from '../App';
+import { answerWithLittleCore } from '../services/littleAiCore';
+import { sanitizeLittleAiStyle } from '../utils/responseStyle';
 
 interface FileItem {
   id: string;
@@ -306,17 +308,27 @@ export default function App() {
     try {
       const currentHtmlContent = files.find(f => f.name === 'index.html')?.content || '';
 
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: `You are Little AI Coder Mode. User request: "${textToSubmit}". Current index.html:\n\`\`\`html\n${currentHtmlContent.slice(0, 1500)}\n\`\`\`\nIf user asks for web app or location, output full HTML code inside \`\`\`html ... \`\`\`.`,
-          thinkingMode: 'fast'
-        })
-      });
+      // Static hosting has no /api/chat backend. If the backend is
+      // unavailable, answer with the offline Little AI Core instead of
+      // failing silently or claiming code was synthesized.
+      let aiText = '';
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `You are Little AI Coder Mode. User request: "${textToSubmit}". Current index.html:\n\`\`\`html\n${currentHtmlContent.slice(0, 1500)}\n\`\`\`\nIf user asks for web app or location, output full HTML code inside \`\`\`html ... \`\`\`.`,
+            thinkingMode: 'fast'
+          })
+        });
 
-      const data = await res.json();
-      const aiText = data.text || 'Code synthesized successfully.';
+        if (!res.ok) throw new Error('AI request failed');
+        const data = await res.json();
+        aiText = data.text || 'Code synthesized successfully.';
+      } catch {
+        aiText = sanitizeLittleAiStyle(answerWithLittleCore(textToSubmit, [], [], 'en'))
+          + '\n\nNote: code generation needs the backend, which is not running on this static site — so no code was changed. This is an offline answer from the Little AI Core.';
+      }
 
       const htmlMatch = aiText.match(/```html\s*([\s\S]*?)\s*```/i);
       let updatedHtml = '';
@@ -329,7 +341,7 @@ export default function App() {
         setPreviewKey(prev => prev + 1);
       }
 
-      const cleanAiSummary = aiText.replace(/```html[\s\S]*?```/gi, '').trim() || 'Updated codebase and synchronized changes in Coder Mode.';
+      const cleanAiSummary = aiText.replace(/```html[\s\S]*?```/gi, '').trim() || 'No code was changed.';
 
       setMessages(prev => [
         ...prev,
@@ -343,7 +355,7 @@ export default function App() {
         }
       ]);
 
-      setAiStatus('Workspace updated successfully! Preview re-rendered.');
+      setAiStatus(updatedHtml ? 'Workspace updated successfully! Preview re-rendered.' : 'Little AI Coder Ready — no code was changed.');
     } catch (e: any) {
       setMessages(prev => [
         ...prev,

@@ -34,6 +34,35 @@ AI will not answer, because there is no backend running.
 4. Deploy, open the URL, check `/api/health`, then test Chat.
    The free tier may sleep; the first request can be slow.
 
+## Vercel (free Hobby plan, no card)
+
+`vercel.json` and `api/index.ts` in this folder are already configured:
+Vercel serves the built frontend from `dist/` and runs the Express
+backend from `server.ts` as a serverless function for `/api/*` (plus
+`/auth/callback`). No provider API key is required to deploy: chat
+works offline in the browser, and backend AI routes report that no
+key is configured until one is added as a Vercel environment variable.
+
+1. Push this folder (without `node_modules/` and `dist/`) to GitHub.
+2. Go to vercel.com, sign in with GitHub, and choose
+   "Add New > Project".
+3. Import the GitHub repo. Vercel reads `vercel.json`, so keep the
+   detected settings: Framework "Vite", Install Command
+   `npm install`, Build Command and Output Directory `dist` as
+   configured in the file. Root Directory stays `./`.
+4. Do not add any environment variables (leave `GEMINI_API_KEY`
+   unset; never set `ALLOW_PYTHON_EXECUTION`).
+5. Click "Deploy". When it finishes, open the `*.vercel.app` URL,
+   check `/api/health` returns `{"status":"ok",...}`, then test Chat.
+6. For Google sign-in inside the app, add the new `*.vercel.app`
+   domain under Firebase Console > Authentication > Settings >
+   Authorized domains (see the Firebase section below).
+
+Serverless limits to expect: each API request must finish within
+60 seconds, request bodies are capped at about 4.5 MB by Vercel
+(large base64 image uploads can fail), and in-memory/file-based
+server data does not persist between requests.
+
 ## Local test
 
 ```bash
